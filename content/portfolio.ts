@@ -214,3 +214,10 @@ export function getNextProject(slug: string) {
   const index = projects.findIndex((project) => project.slug === slug);
   return index < 0 ? undefined : projects[(index + 1) % projects.length];
 }
+
+// Editorial direction for the isolated selected-work prototype.
+export const caseDirections: Record<string, { first: string; second: string; accent: string; surface: string; kicker: string; idea: string }> = {
+  "placement-app": { first: "Campus, connected.", second: "Possibility, ahead.", accent: "#c7f284", surface: "#dbe7d8", kicker: "A college problem. A bigger ambition.", idea: "Less chasing updates. More moving forward." },
+  "real-time-chat": { first: "A little closer.", second: "In real time.", accent: "#d1b6fb", surface: "#e0d8ee", kicker: "Full-stack engineering, in conversation.", idea: "A connection is only the beginning." },
+  "portfolio": { first: "A space for ideas.", second: "And a little play.", accent: "#fae767", surface: "#e9e6d3", kicker: "Design meets code. Personality included.", idea: "Make the work feel like the person behind it." },
+};

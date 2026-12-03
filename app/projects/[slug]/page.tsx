@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import { getNextProject, getProject, projects } from "@/content/portfolio";
-import { PlacementStory } from "@/components/portfolio/placement-story";
-import { DeviceFrame } from "@/components/portfolio/project-art";
+import { ShootingStar } from "@/components/portfolio/shooting-star";
+import { caseDirections, getNextProject, getProject, placementEngineering, placementProductStory, projects } from "@/content/portfolio";
+import { CaseComparison, CaseMotion, CaseShowcase } from "@/components/portfolio/case-experience";
 
 export function generateStaticParams() { return projects.map(({ slug }) => ({ slug })); }
 export const dynamicParams = false;
@@ -17,14 +17,23 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 export default function ProjectPage({ params }: { params: { slug: string } }) {
   const project = getProject(params.slug); if (!project) notFound();
   const next = getNextProject(project.slug)!;
-  return <main id="main" className="case-study grid-surface" data-character="detail" style={{ "--section-color": project.color, "--section-ink": project.ink } as CSSProperties}>
-    <header className="case-header"><Link className="pill" href="/#work"><span aria-hidden="true">←</span> All work</Link><div className="case-external-links">{project.repositories?.map((link) => <a key={link.url} href={link.url} className="pill" target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden="true">↗</span></a>)}{project.repositoryUrl && <a href={project.repositoryUrl} className="pill" target="_blank" rel="noopener noreferrer">Source <span aria-hidden="true">↗</span></a>}{project.url && <a href={project.url} className="pill" target="_blank" rel="noopener noreferrer">Visit site <span aria-hidden="true">↗</span></a>}</div></header>
-    {project.slug === "placement-app" ? <PlacementStory project={project} /> : <>
-    <div className="case-title"><p className="eyebrow">SELECTED WORK</p><h1>{project.title}</h1><dl className="case-facts">{project.year && <div><dt>Year</dt><dd>{project.year}</dd></div>}<div><dt>Role</dt><dd>{project.role}</dd></div><div><dt>Stack</dt><dd>{project.stack.join(", ")}</dd></div></dl></div>
-    <div className="case-hero"><DeviceFrame project={project} /></div>{(project.mediaNote || !project.desktop) && <p className="case-media-note">{project.mediaNote ?? "Illustrative preview. Project screenshots are still to come."}</p>}
-    <div className="case-intro" data-reveal><p>{project.summary}</p>{project.contributions.length > 0 && <ul>{project.contributions.map((contribution) => <li key={contribution}>{contribution}</li>)}</ul>}</div>
-    {project.sections.map((section, index) => <section className="case-section" key={section.title}><div className="case-text" data-reveal><span className="eyebrow">0{index + 1}</span><h2>{section.title}</h2><p>{section.body}</p></div>{section.media ? <div className="case-custom-media"><Image src={section.media.src} alt={section.media.alt} width={1600} height={1000} sizes="95vw" /></div> : <div className={`case-devices case-devices-${index}`} data-reveal><DeviceFrame project={project} variant={index} /><DeviceFrame project={project} mobile variant={index} /></div>}</section>)}
-    </>}
-    <Link href={`/projects/${next.slug}`} className="next-project"><span>Next project</span><strong>{next.title}</strong><span aria-hidden="true">↗</span></Link>
+  const direction = caseDirections[project.slug];
+  const links = [...(project.repositories ?? []), ...(project.repositoryUrl ? [{ label: "Source", url: project.repositoryUrl }] : []), ...(project.url ? [{ label: "Visit site", url: project.url }] : [])];
+  return <main id="main" className={`folio-case folio-${project.slug}`} data-character="detail" style={{ "--folio-accent": direction.accent, "--folio-surface": direction.surface } as CSSProperties}>
+    <CaseMotion key={project.slug} />
+    <header className="folio-nav"><Link href="/#work" className="folio-brand"><ShootingStar className="folio-signature" /><span>Sufyaan Khateeb<br /><small>Selected work</small></span></Link><nav aria-label="Project links">{links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<span aria-hidden="true"> ↗</span></a>)}<Link href="/#work" className="folio-close" aria-label="Back to all work">×</Link></nav></header>
+    <article>
+      <header className="folio-opening"><div className="folio-kicker"><span>{project.title}</span><span>{project.role}</span></div><h1 className="folio-hero-title"><span>{direction.first}</span><span>{direction.second}</span></h1><div className="folio-opening-bottom"><p>{direction.kicker}</p><a href="#product-story">Discover the project <span aria-hidden="true">↓</span></a></div></header>
+      <CaseShowcase project={project} />
+      <div className="folio-specs"><span>THE BRIEF</span><p>{project.role}</p><div>{project.stack.map(item => <span key={item}>{item}</span>)}</div></div>
+      <section id="product-story" className="folio-intro folio-story-block"><p className="folio-label">THE IDEA</p><div><h2>{direction.idea}</h2><p>{project.summary}</p></div></section>
+      {project.slug === "placement-app" && <section className="folio-origin folio-story-block"><div className="folio-section-heading"><p className="folio-label">FROM PERSONAL TO PRODUCT</p><h2>It started<br />on my campus.</h2></div><div className="folio-origin-track">{placementProductStory.stages.map(stage => <article key={stage.title}><span className="folio-label">{stage.label}</span><h3>{stage.title}</h3><p>{stage.body}</p></article>)}</div></section>}
+      <section className="folio-build folio-story-block"><div className="folio-section-heading"><p className="folio-label">MY CONTRIBUTION</p><h2>From the surface<br />to the system.</h2></div><ul>{project.contributions.map(item => <li key={item}><span aria-hidden="true">✦</span>{item}</li>)}</ul></section>
+      <div className="folio-story-chapters">{project.sections.map((section,index) => <section className="folio-chapter folio-story-block" key={section.title}><div className="folio-chapter-side"><span className="folio-label">{project.title}</span><span className="folio-chapter-star" aria-hidden="true">✦</span></div><div><h2>{section.title}</h2><p>{section.body}</p>{section.media && <figure className="folio-detail-media"><Image src={section.media.src} alt={section.media.alt} width={1600} height={1000} sizes="(max-width: 767px) 90vw, 65vw" /></figure>}</div>{index === 0 && project.slug === "real-time-chat" && <div className="folio-signal" aria-label="Illustration of a message travelling between client and server"><span>React interface</span><i aria-hidden="true" /><span>WebSocket</span><i aria-hidden="true" /><span>Node.js / Express</span></div>}</section>)}</div>
+      {project.slug === "placement-app" && <section className="folio-engineering folio-story-block"><p className="folio-label">BEHIND THE INTERFACE</p><h2>The interesting part?<br /><em>Between the screens.</em></h2><div>{placementEngineering.map(item => <article key={item.challenge}><p className="folio-label">{item.skill}</p><h3>{item.challenge}</h3><h4>{item.decision}</h4><p>{item.explanation}</p></article>)}</div></section>}
+      {project.comparison && <section className="folio-theme-section folio-story-block"><p className="folio-label">A CHANGE OF PERSPECTIVE</p><h2>Different light.<br />Same attention to detail.</h2><CaseComparison project={project} /></section>}
+    </article>
+    <Link href={`/projects/${next.slug}`} className="folio-next"><span className="folio-label">KEEP EXPLORING / NEXT PROJECT</span><strong>{next.title}</strong><span className="folio-next-arrow" aria-hidden="true">↗</span><span className="folio-next-note">Another idea, brought to life.</span></Link>
+    <footer className="folio-footer"><Link href="/">Sufyaan Khateeb <ShootingStar className="folio-footer-signature" /></Link><Link href="/#contact">Have something in mind? Let’s talk.</Link></footer>
   </main>;
 }
