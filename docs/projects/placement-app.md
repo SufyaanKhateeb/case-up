@@ -121,3 +121,14 @@ an application form. The role-only scenario reproduces the same failure on a cle
 archive of frontend main `2227cc7`; the unrelated test helper was left unchanged.
 The frontend branch contains only the landing component, its scoped styles
 and the updated homepage locator in the existing header-alignment test.
+
+The user's subsequent clarification positions Placement App as a college placement
+and communication application for students and placement coordinators. Public copy
+now leads with campus opportunities, applications and relevant updates, with forms
+and verification supporting those journeys. The frontend headline is “Your campus.
+Your next chapter.” This does not add claims about unimplemented social features.
+Frontend branch `codex/placement-landing-design` and portfolio branch
+`codex/placement-project-update` are pushed for review. Neither is deployed.
+The GitHub connector rejected draft PR creation with HTTP 403, so no PR or merge
+is claimed. The previous design captures remain historical; `campus-app-preview.jpg`
+shows the clarified current copy.

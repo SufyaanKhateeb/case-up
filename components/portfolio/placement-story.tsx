@@ -13,8 +13,8 @@ export function PlacementStory({ project }: { project: Project }) {
   return <article className="placement-story">
     <header className="placement-opening">
       <p className="eyebrow">PLACEMENT APP / FULL-STACK PRODUCT ENGINEERING</p>
-      <h1>Less paperwork.<br /><em>More possibility.</em></h1>
-      <div className="placement-opening-bottom"><p>From the first form to the next opportunity. One connected workspace for users and the people coordinating their placements.</p><a href={project.url} target="_blank" rel="noopener noreferrer" className="pill">Explore the live app <span aria-hidden="true">↗</span></a></div>
+      <h1>Campus, connected.<br /><em>Possibility, ahead.</em></h1>
+      <div className="placement-opening-bottom"><p>A college placement and communication platform connecting students with opportunities, applications and the coordinators helping them take their next step.</p><a href={project.url} target="_blank" rel="noopener noreferrer" className="pill">Explore the live app <span aria-hidden="true">↗</span></a></div>
     </header>
     <div className="placement-product-stage">
       <div className="placement-stage-label"><span>THE PRODUCT</span><span>DESKTOP + MOBILE ↘</span></div>

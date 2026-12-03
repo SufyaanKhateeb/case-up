@@ -116,7 +116,7 @@ export const projects: Project[] = [
     comparison: { src: "/projects/placement-app/desktop-dark.jpg", alt: "The same deployed Placement App homepage in dark mode" },
     comparisonLabel: "Compare light and dark themes",
     mediaNote: "Live homepage shown. User and admin workspaces require sign-in.",
-    summary: "A full-stack platform connecting configurable forms, submission reviews and placement opportunities. I built the React interface and Go API, backed by PostgreSQL, with a shared Vercel deployment.",
+    summary: "A college placement and communication platform for students and placement coordinators. It brings opportunities, applications, verification and relevant updates into one connected experience, built with React, Go and PostgreSQL.",
     contributions: [
       "Built a typed form builder with validation rules, shared drafts and immutable published versions.",
       "Implemented submission review, field-specific change requests, verification and traceable access grants.",
@@ -183,7 +183,7 @@ export const scenes = projects.slice(0, 3).map((project, index) => ({
   side: index === 1 ? "right" : "left",
   demo: (["compare", "scratch", "variants"] as const)[index],
   dialogue: [
-    ["First up: forms, reviews, and placement opportunities.", "React on the frontend. Go and PostgreSQL behind the scenes.", "Compare light and dark, then explore the live app."],
+    ["First up: connecting students with their next opportunity.", "React on the frontend. Go and PostgreSQL behind the scenes.", "Compare light and dark, then explore the live app."],
     ["Next, a real-time chat application.", "Custom authentication meets socket-based communication.", "Scratch to reveal the preview, then explore the project."],
     ["And this is my own little corner of the web.", "Typography, motion, and a character with a few tricks.", "Switch the views to explore the responsive layout."],
   ][index],
