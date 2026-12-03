@@ -91,7 +91,21 @@ export function useCharacterTour(stage: RefObject<HTMLElement>, state: Character
       for (const { element: narration, cornerRadius } of chapterBubbles) {
         const rect = narration.getBoundingClientRect();
         if (rect.bottom < 0 || rect.top > origin.bottom) continue;
-        narration.style.setProperty("--bubble-tail", tailPolygon(bubbleTail(rect.width, rect.height, { x: screenX - rect.left, y: screenY - rect.top }, cornerRadius)));
+        const width = narration.offsetWidth, height = narration.offsetHeight;
+        let target = { x: screenX - rect.left, y: screenY - rect.top };
+        // Aim in the bubble's own coordinates while its scroll skew is active.
+        // A transformed bounding rectangle is larger than the actual bubble.
+        const transform = getComputedStyle(narration).transform;
+        if (transform !== "none") {
+          const { a, b, c, d } = new DOMMatrixReadOnly(transform);
+          const determinant = a * d - b * c;
+          if (Math.abs(determinant) > .0001) {
+            const px = target.x + Math.min(0, a * width, c * height, a * width + c * height);
+            const py = target.y + Math.min(0, b * width, d * height, b * width + d * height);
+            target = { x: (d * px - c * py) / determinant, y: (a * py - b * px) / determinant };
+          }
+        }
+        narration.style.setProperty("--bubble-tail", tailPolygon(bubbleTail(width, height, target, cornerRadius)));
       }
       if (poster) { poster.style.width = `${radius * 3.5}px`; poster.style.height = `${radius * 3.5}px`; poster.style.transform = `translate(${x - radius * 1.75}px,${y - radius * 1.4}px)`; }
     }
