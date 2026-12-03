@@ -43,7 +43,7 @@ export function ProjectDemo({ project, sceneId, kind }: { project: Project; scen
       <div className="phone-demo"><DeviceFrame project={project} mobile /></div>
       <div className="comparison-demo" aria-hidden={step !== 2}>
         <div className="comparison-images"><ProjectArt project={project} /><div className="comparison-overlay" style={{ clipPath: `inset(0 ${100 - comparison}% 0 0)` }}><ProjectArt project={project} variant={1} mediaOverride={project.comparison} /></div><span className="comparison-line" style={{ left: `${comparison}%` }}>↔</span></div>
-        <label className="comparison-control">Explore the comparison<input type="range" min="0" max="100" value={comparison} disabled={step !== 2} onChange={(event) => setComparison(Number(event.target.value))} aria-label="Compare project views" /><span>{comparison}%</span></label>
+        <label className="comparison-control">{project.comparisonLabel ?? "Explore the comparison"}<input type="range" min="0" max="100" value={comparison} disabled={step !== 2} onChange={(event) => setComparison(Number(event.target.value))} aria-label={project.comparisonLabel ?? "Compare project views"} /><span>{comparison}%</span></label>
       </div>
     </>}
     {kind === "scratch" && <div className="scratch-demo">

@@ -20,6 +20,8 @@ export type Project = {
   mobile?: ProjectMedia;
   tablet?: ProjectMedia;
   comparison?: ProjectMedia;
+  comparisonLabel?: string;
+  mediaNote?: string;
   sections: { title: string; body: string; media?: ProjectMedia }[];
 };
 
@@ -104,21 +106,34 @@ export const portfolio = {
 export const projects: Project[] = [
   {
     slug: "placement-app", title: "Placement App", role: "Full-stack development",
-    stack: ["React", "Golang", "Zustand", "REST APIs", "Authentication"],
-    color: "#173344", ink: "#f8f9f2", illustration: "orb", status: "draft",
+    stack: ["React", "TypeScript", "UI SDK", "Effect", "Go", "PostgreSQL", "Vercel"],
+    color: "#173344", ink: "#f8f9f2", illustration: "orb", status: "ready",
     previewCopy: { firstLine: "Your next", emphasis: "opportunity." },
-    summary: "A full-stack placement portal bringing student dashboards and backend services together around the job application flow.",
+    url: "https://placement-app-beta.vercel.app/",
+    thumbnail: { src: "/projects/placement-app/desktop-light.jpg", alt: "Placement App’s deployed homepage in light mode, with user and administrator sign-in entry points" },
+    desktop: { src: "/projects/placement-app/desktop-light.jpg", alt: "The live Placement App homepage: Training & Placements, with links to forms, registration and admin sign-in" },
+    mobile: { src: "/projects/placement-app/mobile.jpg", alt: "Placement App’s responsive homepage on a mobile screen" },
+    comparison: { src: "/projects/placement-app/desktop-dark.jpg", alt: "The same deployed Placement App homepage in dark mode" },
+    comparisonLabel: "Compare light and dark themes",
+    mediaNote: "Live homepage shown. User and admin workspaces require sign-in.",
+    summary: "A full-stack platform connecting configurable forms, submission reviews and placement opportunities. I built the React interface and Go API, backed by PostgreSQL, with a shared Vercel deployment.",
     contributions: [
-      "Built frontend dashboards and backend services for the placement portal.",
-      "Connected the application through REST APIs and authentication.",
+      "Built a typed form builder with validation rules, shared drafts and immutable published versions.",
+      "Implemented submission review, field-specific change requests, verification and traceable access grants.",
+      "Added targeted job publishing, a searchable opportunity feed and permission-scoped applicant lists.",
+      "Built in-app application forms, answer updates, application history and user/admin notifications.",
+      "Implemented Google sign-in, email-code verification, custom roles, admin invitations and access auditing.",
+      "Added an organization data connector and a release workflow for the React UI, Go API and Neon migrations.",
     ],
     repositories: [
       { label: "Frontend", url: "https://github.com/sufyaankhateeb/placement-app-ui" },
       { label: "Backend", url: "https://github.com/sufyaankhateeb/placement-app-api" },
     ],
     sections: [
-      { title: "Bringing the process together", body: "The placement portal supports students through the job application flow, bringing the frontend experience and backend services into one application." },
-      { title: "Across the stack", body: "I worked on both frontend dashboards and backend services. The interface uses React and Zustand, with Golang services, REST APIs and authentication forming the backend foundation." },
+      { title: "Forms that keep their context", body: "Admins can build forms with typed fields and validation rules, preview them, and publish a version for users to complete. Shared drafts use revision checks so an older save cannot overwrite newer work. Submissions retain their original form version, prevent duplicates, and stay on the same record through requested revisions. Reviewers can approve a response or leave field-specific feedback; approval records verification and can unlock a follow-up form or grant an eligible role." },
+      { title: "From opportunity to follow-through", body: "The job composer lets coordinators save drafts, choose verified audiences and roles, preview a post, and publish it to eligible users. The latest repository work adds a searchable feed with company identity, deadlines and Apply states, optional in-app application forms, and permission-scoped applicant lists. When questions change, existing applicants can update their answers without losing their original receipt. My Applications preserves recorded answer history, while an in-app inbox connects users and admins to relevant submissions, reviews and opportunities. These newer workflows are implemented on main; their production promotion is tracked separately." },
+      { title: "Identity and access, throughout", body: "Password and Google sign-in establish identity, with email-code verification and account-linking safeguards. Protected API requests resolve current database-backed permissions and check record ownership. Admins can manage custom roles, invite or promote administrators, and inspect access changes. Approval-based grants remain linked to the submission that created them, keeping verification separate from administrator privileges.", media: { src: "/projects/placement-app/sign-in.jpg", alt: "The deployed Placement App user sign-in screen, offering Google and email sign-in with a separate admin entry point" } },
+      { title: "Two repositories. One application.", body: "The frontend uses React, TypeScript, UI SDK components and Effect; the Go REST API stores application data in Neon PostgreSQL. A paired GitHub Actions release builds both repositories, applies migrations and promotes them to one HTTPS origin on Vercel. The newest data connector accepts versioned organization records, matches verified accounts and reports updated, unchanged and rejected rows. Manual and scheduled runs share a PostgreSQL lock to prevent overlap. Its production source and recurring scheduler still need configuration." },
     ],
   },
   {
@@ -168,7 +183,7 @@ export const scenes = projects.slice(0, 3).map((project, index) => ({
   side: index === 1 ? "right" : "left",
   demo: (["compare", "scratch", "variants"] as const)[index],
   dialogue: [
-    ["First up: a placement portal built across the stack.", "React on the frontend. Golang behind the scenes.", "These are illustrative views. The code is one click away."],
+    ["First up: forms, reviews, and placement opportunities.", "React on the frontend. Go and PostgreSQL behind the scenes.", "Compare light and dark, then explore the live app."],
     ["Next, a real-time chat application.", "Custom authentication meets socket-based communication.", "Scratch to reveal the preview, then explore the project."],
     ["And this is my own little corner of the web.", "Typography, motion, and a character with a few tricks.", "Switch the views to explore the responsive layout."],
   ][index],

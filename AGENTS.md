@@ -15,8 +15,11 @@ selected impact figures now follow the latest full-stack and data résumés supp
 in this chat (September 2026 PDFs). Software engineering is the primary résumé;
 data engineering is an alternative at `/resume/data`. Do not restore old CAST
 “Present” dates or old metrics from content-test.
-Placement App and Real-Time Chat still need screenshots; their abstract previews
-are labeled as illustrations. The original résumé PDFs are copied without edits,
+Placement App now uses real public-site captures and a case study verified against
+completed Linear issues and both repositories on December 3, 2026. Distinguish
+implemented features from pending production promotions; see
+`docs/projects/placement-app.md`. Real-Time Chat still uses a labeled illustration.
+The original résumé PDFs are copied without edits,
 with local page images for browser-independent previews.
 The character’s procedural geometry and animation structure were reconstructed
 locally. A likeness concept based on `public/msk_cartoon.png` is for review in

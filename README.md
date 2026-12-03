@@ -35,8 +35,11 @@ to test another local port.
 
 The interaction system and responsive page structure are implemented. Content from
 `content-test` supplies social links and three real project records. The latest
-supplied résumés now provide the biography, Wells Fargo/CAST experience and skills. Placement App and Chat still use labeled
-illustrative previews while screenshots are pending. `/resume` previews and
+supplied résumés now provide the biography, Wells Fargo/CAST experience and skills.
+Placement App uses real desktop/mobile captures, a live link and an updated case
+study sourced from completed Linear work and both repositories. Its latest source
+features and pending production rollouts are distinguished in the case study.
+Chat still uses a labeled illustrative preview while screenshots are pending. `/resume` previews and
 downloads the latest software-engineering PDF; `/resume/data` provides the
 data-engineering version. The character retains its procedural rig,
 shooting-star sweatshirt and sunglasses; a custom likeness concept is available
