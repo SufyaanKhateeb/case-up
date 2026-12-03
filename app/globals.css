@@ -565,3 +565,26 @@ em { font-style: normal; font-weight: 350; }
  .placement-product-stage > p { max-width: 70%; font-size: 10px; }
  .placement-mobile { width: 23%; bottom: 45px; }
 }
+.placement-engineering { padding: 100px 0 20px; scroll-margin-top: 35px; }
+.placement-engineering-intro { max-width: 650px; font-size: 22px; line-height: 1.5; color: #d0dbdf; margin: 28px 0 48px; }
+.placement-decision { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; border-top: 1px solid #ffffff30; padding: 34px 0; }
+.placement-decision h3 { font-size: clamp(25px,2.5vw,37px); line-height: 1.2; letter-spacing: -.025em; max-width: 450px; }
+.placement-decision h4 { font-size: 21px; line-height: 1.4; font-weight: 500; margin-bottom: 14px; color: #bce3cf; }
+.placement-decision p { font-size: 18px; line-height: 1.6; color: #d0dbdf; }
+.placement-decision .placement-decision-skill { font-size: 12px; color: #bce3cf; margin-top: 22px; }
+@media(max-width:767px) { .placement-engineering { padding-top: 65px; } .placement-decision { grid-template-columns: 1fr; gap: 24px; } .placement-engineering-intro { font-size: 19px; } }
+.placement-origin { padding-top: 90px; scroll-margin-top: 35px; }
+.placement-origin > h2 { max-width: 800px; }
+.placement-origin-intro { max-width: 800px; font-size: clamp(20px,2vw,28px); line-height: 1.5; margin: 28px 0 45px; color: #d0dbdf; }
+.placement-origin-stages { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3,1fr); border-block: 1px solid #ffffff30; }
+.placement-origin-stages > li { padding: 30px 28px; border-right: 1px solid #ffffff30; }
+.placement-origin-stages > li:first-child { padding-left: 0; }
+.placement-origin-stages > li:last-child { border-right: 0; padding-right: 0; }
+.placement-origin-stages .eyebrow { color: #bce3cf; font-size: 10px; margin-bottom: 25px; }
+.placement-origin-stages h3 { font-size: 27px; line-height: 1.15; letter-spacing: -.025em; margin-bottom: 18px; }
+.placement-origin-stages > li > p:last-child { font-size: 17px; line-height: 1.6; color: #d0dbdf; }
+@media(max-width:767px) { .placement-origin { padding-top: 65px; } .placement-origin-stages { grid-template-columns: 1fr; } .placement-origin-stages > li, .placement-origin-stages > li:first-child, .placement-origin-stages > li:last-child { padding: 28px 0; border-right: 0; } .placement-origin-stages > li + li { border-top: 1px solid #ffffff30; } }
+/* Keep dress-up controls with 404 navigation, clear of the guide's speech. */
+@media (min-width: 768px) and (orientation: landscape) {
+  .missing-page .accessory-tray { position: relative; top: auto; right: auto; width: max-content; margin-top: 32px; }
+}

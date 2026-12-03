@@ -43,7 +43,8 @@ so animation, gesture cues and accessories still match the chapters.
 
 ## Media handoff
 
-Placement App uses real public-site captures taken on December 3, 2026, under
+Placement App now presents captures of its redesigned local UI, labeled as development
+previews. Original public-site captures are preserved alongside them under
 `public/projects/placement-app/`: light/dark desktop, mobile and sign-in. Its first
 chapter compares the same homepage in light and dark themes. The work card and
 case study use these same assets and link to the live Vercel application. Completed

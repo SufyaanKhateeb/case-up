@@ -132,3 +132,28 @@ Frontend branch `codex/placement-landing-design` and portfolio branch
 The GitHub connector rejected draft PR creation with HTTP 403, so no PR or merge
 is claimed. The previous design captures remain historical; `campus-app-preview.jpg`
 shows the clarified current copy.
+
+The portfolio case study also now leads with Sufyaan's contribution across the
+frontend, API, persistence and delivery layers. An engineering-decisions section
+connects concrete challenges to verified implementation choices: concurrent form
+edits, permissions changing during an active session and duplicate requests with
+retained application history. These are supported by the reviewed source and
+completed issues, without inferred business outcomes or performance figures.
+
+The user's product-origin story is now part of the case study: it began as an
+application for their own college, with a later ambition to develop a paid product
+for other colleges. The story separates the starting point, the working foundation
+and the next goal. It does not imply customer adoption, validated market demand,
+revenue or an implemented multi-college commercial platform. The homepage narration
+and project summary reflect the same progression.
+
+## Latest screenshot refresh
+
+The work card, chapter desktop/phone views, comparison and case-study gallery now
+use `preview-desktop-light.jpg`, `preview-desktop-dark.jpg` (1440×900) and
+`preview-mobile.jpg` (393×852), captured from the redesigned local frontend.
+Distinct URLs avoid reusing optimized-image caches for the old production shots.
+The original `desktop-*.jpg` and `mobile.jpg` files are preserved as production
+captures. Current captions and alt text identify the latest assets as development
+previews; the public live link can still lead to the earlier deployed release.
+Browser inspection confirmed the all-work card loads the new light image.

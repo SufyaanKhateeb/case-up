@@ -110,13 +110,13 @@ export const projects: Project[] = [
     color: "#173344", ink: "#f8f9f2", illustration: "orb", status: "ready",
     previewCopy: { firstLine: "Your next", emphasis: "opportunity." },
     url: "https://placement-app-beta.vercel.app/",
-    thumbnail: { src: "/projects/placement-app/desktop-light.jpg", alt: "Placement App’s deployed homepage in light mode, with user and administrator sign-in entry points" },
-    desktop: { src: "/projects/placement-app/desktop-light.jpg", alt: "The live Placement App homepage: Training & Placements, with links to forms, registration and admin sign-in" },
-    mobile: { src: "/projects/placement-app/mobile.jpg", alt: "Placement App’s responsive homepage on a mobile screen" },
-    comparison: { src: "/projects/placement-app/desktop-dark.jpg", alt: "The same deployed Placement App homepage in dark mode" },
+    thumbnail: { src: "/projects/placement-app/preview-desktop-light.jpg", alt: "Redesigned Placement App development preview with student and coordinator entry points" },
+    desktop: { src: "/projects/placement-app/preview-desktop-light.jpg", alt: "Redesigned Placement App development preview: Your campus. Your next chapter., with student sign-in and a connected placement workflow" },
+    mobile: { src: "/projects/placement-app/preview-mobile.jpg", alt: "The redesigned Placement App development preview on a mobile screen" },
+    comparison: { src: "/projects/placement-app/preview-desktop-dark.jpg", alt: "The same redesigned Placement App development preview in dark mode" },
     comparisonLabel: "Compare light and dark themes",
-    mediaNote: "Live homepage shown. User and admin workspaces require sign-in.",
-    summary: "A college placement and communication platform for students and placement coordinators. It brings opportunities, applications, verification and relevant updates into one connected experience, built with React, Go and PostgreSQL.",
+    mediaNote: "Latest UI shown from development. The live site may show an earlier release.",
+    summary: "I started Placement App to make placements easier at my own college. That idea grew into a platform I now want to develop for other colleges. I’m building both the React frontend and Go API, connecting the student experience with coordinator tools, permissions, application history and deployment.",
     contributions: [
       "Built a typed form builder with validation rules, shared drafts and immutable published versions.",
       "Implemented submission review, field-specific change requests, verification and traceable access grants.",
@@ -183,7 +183,7 @@ export const scenes = projects.slice(0, 3).map((project, index) => ({
   side: index === 1 ? "right" : "left",
   demo: (["compare", "scratch", "variants"] as const)[index],
   dialogue: [
-    ["First up: connecting students with their next opportunity.", "React on the frontend. Go and PostgreSQL behind the scenes.", "Compare light and dark, then explore the live app."],
+    ["This started as an idea for my own college.", "Now I’m building with other colleges in mind, too.", "Compare light and dark, then explore the live app."],
     ["Next, a real-time chat application.", "Custom authentication meets socket-based communication.", "Scratch to reveal the preview, then explore the project."],
     ["And this is my own little corner of the web.", "Typography, motion, and a character with a few tricks.", "Switch the views to explore the responsive layout."],
   ][index],
@@ -192,6 +192,23 @@ export const scenes = projects.slice(0, 3).map((project, index) => ({
 export function getProject(slug: string) {
   return projects.find((project) => project.slug === slug);
 }
+
+// Verified against completed implementation work; these are decisions, not metrics.
+export const placementProductStory = {
+  heading: "A local problem. A broader ambition.",
+  introduction: "Placement App began with a straightforward goal: make the placement process easier for students and coordinators at my college. As I developed it, I started thinking beyond a single campus—could the same foundation help other colleges manage their placements and communication?",
+  stages: [
+    { label: "THE STARTING POINT", title: "My college", body: "I initially wanted to build this for my own college, bringing the student and placement-coordinator experience into one application." },
+    { label: "WHAT I’M BUILDING", title: "A working foundation", body: "Forms, reviews, opportunities and applications now connect through a React interface and Go API. Building it across the stack lets me work through both the product experience and the systems behind it." },
+    { label: "THE NEXT CHAPTER", title: "A product for colleges", body: "My next goal is to develop this into a full-fledged application that colleges can adopt and pay for. That means continuing to refine useful features around the needs of students and placement teams." },
+  ],
+};
+
+export const placementEngineering = [
+  { challenge: "Two coordinators edit the same form.", decision: "Revision checks and immutable published versions.", explanation: "A stale save returns a conflict instead of replacing newer work. Submitted answers retain the form version they were written against.", skill: "Data modeling · Concurrency" },
+  { challenge: "Access changes while someone is signed in.", decision: "Resolve current permissions on protected API requests.", explanation: "Authentication identifies the account; database-backed permissions and ownership checks decide what it can do. Revocation takes effect on the next protected request.", skill: "API design · Authorization" },
+  { challenge: "Requests are retried. History still has to make sense.", decision: "Prevent duplicate records and preserve answer revisions.", explanation: "Repeat application requests retain the original receipt. Later answer updates remain part of the same application, with recorded versions rather than an overwritten history.", skill: "Reliability · State transitions" },
+];
 
 export function getNextProject(slug: string) {
   const index = projects.findIndex((project) => project.slug === slug);
