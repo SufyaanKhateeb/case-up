@@ -21,14 +21,18 @@ export function useCharacterTour(stage: RefObject<HTMLElement | null>, state: Ch
     let scroll = window.scrollY, lastScroll = scroll, direction = 1, targetDirection = 1;
     let alive = true;
     let hero: HTMLElement | null = null;
+    let heroCopy: HTMLElement | null = null;
+    let footerClosing: HTMLElement | null = null;
     let speechRadius = 27;
     let chapterBubbles: { element: HTMLElement; cornerRadius: number }[] = [];
     function measure() {
       const margin = element!.querySelector<HTMLElement>(".character-grid-measure")!.getBoundingClientRect().width;
-      // Coordinates belong to the render surface. On mobile its stable large
-      // viewport height is pinned to the bottom, rather than resized by toolbars.
+      // Coordinates belong to the stable, top-anchored large mobile surface;
+      // browser toolbars crop its bottom rather than lifting its contents.
       viewport = { width: element!.clientWidth, height: element!.clientHeight, margin, gap: margin / 2 };
       hero = document.querySelector<HTMLElement>('.hero[data-character="hero"]');
+      heroCopy = hero?.querySelector<HTMLElement>(".hero-copy") ?? null;
+      footerClosing = document.querySelector<HTMLElement>(".footer-closing");
       speechRadius = parseFloat(getComputedStyle(bubble).borderTopLeftRadius) || 0;
       chapterBubbles = Array.from(document.querySelectorAll<HTMLElement>(".chapter-bubble"), element => ({ element, cornerRadius: parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0 }));
       anchors = Array.from(document.querySelectorAll<HTMLElement>("[data-character]")).map((section) => {
@@ -51,6 +55,13 @@ export function useCharacterTour(stage: RefObject<HTMLElement | null>, state: Ch
       scroll = reduced ? actual : scroll + (actual - scroll) * (1 - Math.exp(-dt / 50));
       const base = sampleTour(scroll, anchors, viewport, reduced ? 0 : direction);
       const { state: latest, offset: drag } = current.current;
+      const origin = element.getBoundingClientRect();
+      const compact = viewport.width < 768 || viewport.height >= viewport.width;
+      const footerBubble = compact && latest.chapter === "contact";
+      if (compact && latest.chapter === "hero" && heroCopy) base.y = Math.max(base.y, heroCopy.getBoundingClientRect().bottom - origin.top + base.radius * 1.75 + bubble.offsetHeight + 32);
+      // The footer can be taller than a phone viewport. Follow its last controls
+      // until they scroll above the reserved character area, then anchor below.
+      if (footerBubble && footerClosing) base.y = Math.max(base.y, footerClosing.getBoundingClientRect().bottom - origin.top + base.radius * 1.3 + 16);
       frame.current = { ...base, x: base.x + drag.x, y: base.y + drag.y };
       const { x, y, radius, clip, badge } = frame.current;
       element.style.setProperty("--head-x", `${x}px`); element.style.setProperty("--head-y", `${y}px`); element.style.setProperty("--head-radius", `${radius}px`);
@@ -67,10 +78,8 @@ export function useCharacterTour(stage: RefObject<HTMLElement | null>, state: Ch
       bubble.style.opacity = String(opacity);
       bubble.style.visibility = show && opacity > 0 ? "visible" : "hidden";
       bubble.style.maxWidth = `${Math.min(base.bubble, viewport.width - viewport.margin * 2)}px`;
-      const origin = element.getBoundingClientRect();
       let bx = Math.max(viewport.margin, Math.min(viewport.width - viewport.margin - bubble.offsetWidth, x - bubble.offsetWidth / 2));
       let by = y - radius * 1.75 - bubble.offsetHeight - 18;
-      const footerBubble = viewport.width < 768 && latest.chapter === "contact";
       if (!openingBubble && (base.beside > .5 || footerBubble)) {
         const left = x < viewport.width / 2;
         const separation = footerBubble ? 1.1 : 1.45;
@@ -78,7 +87,7 @@ export function useCharacterTour(stage: RefObject<HTMLElement | null>, state: Ch
         bx = left ? x + radius * separation : x - radius * separation - bubble.offsetWidth;
         by = Math.min(y - radius * .4 - bubble.offsetHeight / 2, viewport.height - 80 - bubble.offsetHeight);
         if (footerBubble) {
-          const footerText = document.querySelector(".footer-small")?.getBoundingClientRect();
+          const footerText = footerClosing?.getBoundingClientRect();
           if (footerText) by = Math.max(by, footerText.bottom - origin.top + 16);
         }
         bubble.dataset.tail = left ? "left" : "right";

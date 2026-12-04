@@ -4,9 +4,11 @@
 
 - Preserve the original torso and large, bottom-anchored mobile composition,
   including the existing hand animations and desktop tour placements.
-- On phones/touch devices use a stable `100lvh` render surface fixed to the bottom.
-  Browser toolbar animation moves the layer instead of resizing the camera and
-  re-scaling the character. Desktop retains `100dvh`. Disable R3F's debounced scroll
+- On phones/touch devices use a stable `100lvh` render surface fixed to the top.
+  Browser toolbars crop the lower surface instead of pushing the model upward
+  over text. The character still sits low within that surface; the camera does
+  not resize or re-scale during toolbar animation. Desktop retains `100dvh`.
+  Disable R3F's debounced scroll
   measurement (`resize={{ scroll: false, debounce: 0 }}`); actual resizes still
   update through ResizeObserver. Tour coordinates use the surface's client size,
   while pointer tracking and chapter arrows account for its viewport origin.
