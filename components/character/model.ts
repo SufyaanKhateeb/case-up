@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createHeadphones } from "./headphones";
 import { createSunglasses } from "./sunglasses";
 import { createSweatshirt } from "./sweatshirt";
 
@@ -224,19 +225,14 @@ export function createCharacter(look: CharacterLook) {
   });
 
   const glasses = createSunglasses();
-  const hat = new THREE.Group();
-  const hatMaterial = new THREE.MeshStandardMaterial({ color: "#8a8a55", emissive: "#2e2e1c", roughness: .9, side: THREE.DoubleSide });
-  const hatProfile = [[2.2, .08], [1.62, .45], [1.6, .52], [1.5, 1], [1.25, 1.33], [.75, 1.46], [0, 1.5]].map(([x, y]) => new THREE.Vector2(x, y));
-  const crown = new THREE.Mesh(new THREE.LatheGeometry(hatProfile, 48), hatMaterial);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(1.59, 1.61, .18, 48, 1, true), dark); band.position.y = .62;
-  hat.add(crown, band); hat.rotation.x = -.2; hat.position.y = .12;
-  head.add(hat, glasses);
+  const headphones = createHeadphones();
+  head.add(headphones, glasses);
   const watch = new THREE.Group();
   const strap = new THREE.Mesh(new THREE.TorusGeometry(.26, .06, 8, 24).rotateX(Math.PI / 2), dark);
   const caseMesh = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .1, 24).rotateX(Math.PI / 2), dark); caseMesh.position.z = -.3;
   const dial = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, .02, 24).rotateX(Math.PI / 2), cuffs); dial.position.z = -.36;
   watch.add(strap, caseMesh, dial); watch.position.y = .2; arms[0].wrist.add(watch);
-  const accessories = { hat, glasses, watch };
+  const accessories = { headphones, glasses, watch };
   Object.values(accessories).forEach((item) => { item.visible = false; item.scale.setScalar(0); });
   const face = { happy: 0, eyeOpen: 1, eyeWide: 1, browLeft: 0, browRight: 0, gazeX: 0, gazeY: 0 };
   const motion = { hop: 0, turn: 0, lean: 0, cover: 1, develop: 1, gazeAngle: 0 };

@@ -28,10 +28,11 @@ export type Project = {
 // Projects/links come from content-test@9471953. Profile and employment are
 // updated from the two latest résumés supplied by Sufyaan in this chat.
 export const portfolio = {
+  siteUrl: "https://sufyaankhateeb.site",
   name: "Sufyaan Khateeb",
   shortName: "Sufyaan",
   title: "Software engineer",
-  headline: { firstLine: "I build software", secondLine: "for a", emphasis: "better future." },
+  headline: { firstLine: "Thoughtful software.", secondLine: "", emphasis: "From the inside out." },
   biography: "I’m a software engineer building reliable backend systems and data pipelines with Python, Java and Go. From event-driven orchestration to thoughtful interfaces, I connect the pieces that make software work.",
   availability: "Let’s talk about what we can build together.",
   email: "sufyaankhateeb@gmail.com",
@@ -94,8 +95,8 @@ export const portfolio = {
   ],
   education: { degree: "B.E. in Information Science", institution: "M.S. Ramaiah Institute of Technology", period: "2019–2023" },
   dialogue: {
-    welcome: "Hi, I’m Sufyaan. Scroll down and I’ll show you around.",
-    returning: "Hey, you’re back! Ready for another look?",
+    welcome: "Hi, I’m Sufyaan. Let’s explore.",
+    returning: "Welcome back. Let’s explore.",
     intro: "Interfaces, services, and the connections between them.",
     work: "A few things I’ve been building.",
     contact: "Have something in mind? Let’s talk.",
@@ -220,4 +221,23 @@ export const caseDirections: Record<string, { first: string; second: string; acc
   "placement-app": { first: "Campus, connected.", second: "Possibility, ahead.", accent: "#c7f284", surface: "#dbe7d8", kicker: "A college problem. A bigger ambition.", idea: "Less chasing updates. More moving forward." },
   "real-time-chat": { first: "A little closer.", second: "In real time.", accent: "#d1b6fb", surface: "#e0d8ee", kicker: "Full-stack engineering, in conversation.", idea: "A connection is only the beginning." },
   "portfolio": { first: "A space for ideas.", second: "And a little play.", accent: "#fae767", surface: "#e9e6d3", kicker: "Design meets code. Personality included.", idea: "Make the work feel like the person behind it." },
+};
+
+export const walkthroughs: Record<string, { label: string; word: string; statement: string; steps: string[] }> = {
+  "placement-app": { label: "PRODUCT ENGINEERING", word: "CAMPUS", statement: "One campus. A world of possibility.", steps: ["The bigger picture", "Every screen, connected", "A different light"] },
+  "real-time-chat": { label: "REAL-TIME SYSTEMS", word: "HELLO", statement: "Good things start with a connection.", steps: ["Under the surface", "Follow your curiosity", "Make the connection"] },
+  "portfolio": { label: "CODE × PERSONALITY", word: "PLAY", statement: "Serious about the work. Playful by design.", steps: ["A space for ideas", "A little perspective", "Built to move with you"] },
+};
+
+export const homeEditorial = {
+  heroLabel: "SOFTWARE ENGINEERING", heroNote: "WITH A LITTLE PERSONALITY.",
+  heroDescription: "Software engineer building reliable systems and thoughtful digital experiences.",
+  heroSignature: "IDEAS INTO REALITY", aboutLabel: "THE PERSON BEHIND THE PIXELS",
+  workLabel: "A FEW THINGS I’VE BUILT", workNote: "CODE, CURIOSITY & FOLLOW-THROUGH",
+  workHeading: ["The project", "index."], workInvitation: "Made to be explored.",
+  experienceLabel: "THE WORK BEHIND THE WORK", experienceNote: "EXPERIENCE & CAPABILITIES",
+  experienceHeading: ["Built through", "experience."], toolkitLabel: "MY TOOLKIT",
+  toolkitHeading: ["Across the stack.", "Between the pieces."], foundationLabel: "THE FOUNDATION",
+  contactLabel: "GOOD WORK STARTS WITH A CONVERSATION.", contactHeading: ["Have an idea?", "Let’s make it real."],
+  closing: "Always curious. Always building.",
 };

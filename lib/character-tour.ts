@@ -39,12 +39,18 @@ export function blendTour(from: TourFrame, to: TourFrame, progress: number, dire
   const eased = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
   const distance = to.x - from.x;
   const turn = direction * Math.sign(distance) * Math.PI / 4 * Math.min(1, Math.abs(distance) / (width * .25)) * Math.min(1, 1.6 * Math.sin(Math.PI * p));
+  const radius = Math.exp(lerp(Math.log(from.radius), Math.log(to.radius), eased));
+  const badge = lerp(from.badge, to.badge, eased);
+  const naturalClip = Math.exp(lerp(Math.log(from.clip), Math.log(to.clip), eased));
+  // Keep a small travelling portrait cropped while it expands out of its badge.
+  // Otherwise the full sweatshirt appears as a narrow column mid-transition.
+  const clip = from.badge || to.badge ? Math.min(naturalClip, radius * 1.8 + 10000 * (1 - badge) ** 8) : naturalClip;
   return {
     x: lerp(from.x, to.x, eased), y: lerp(from.y, to.y, eased),
-    radius: Math.exp(lerp(Math.log(from.radius), Math.log(to.radius), eased)),
+    radius,
     turn: lerp(from.turn, to.turn, eased) + turn,
-    clip: Math.exp(lerp(Math.log(from.clip), Math.log(to.clip), eased)),
-    badge: lerp(from.badge, to.badge, eased), beside: lerp(from.beside, to.beside, eased), bubble: lerp(from.bubble, to.bubble, eased),
+    clip,
+    badge, beside: lerp(from.beside, to.beside, eased), bubble: lerp(from.bubble, to.bubble, eased),
   };
 }
 
