@@ -153,6 +153,22 @@ test("first activation flushes the latest queued cue without toggling sound agai
   engine.dispose();
 });
 
+test("soundtrack and new interaction effects schedule voices and mute cancels them", async () => {
+  const { engine, sources, context } = fakeAudio();
+  engine.setEnabled(true); await engine.unlock(true);
+  for (const effect of ["ambient", "hover", "navigate", "chapter", "viewport", "slider", "glimmer"] as const) {
+    assert.equal(await engine.play(effect), true, effect);
+  }
+  assert.equal(await engine.play("hover"), false);
+  assert.equal(await engine.play("ambient"), false);
+  context.currentTime = 1.6;
+  assert.equal(await engine.play("ambient"), true);
+  assert.ok(sources.length > 20);
+  engine.setEnabled(false);
+  assert.ok(sources.every(source => source.stopped.includes(0) && source.disconnected));
+  engine.dispose();
+});
+
 test("muting during initial activation discards the queued cue", async () => {
   const { engine, context, sources, resume } = fakeAudio();
   engine.setEnabled(true); context.deferResume = true;

@@ -8,6 +8,7 @@ import { characterReducer, chapterStep, initialCharacter, readPreference, tricks
 import { storyProgress, storyOpacity } from "@/lib/character-tour";
 import { createPortfolioAudio, trickSound, type AudioStatus, type SoundEffect } from "@/lib/portfolio-audio";
 import { createWordCue } from "@/lib/portfolio-presence";
+import { createPortfolioScore } from "@/lib/portfolio-score";
 import { useAwayTitle, useIdleCharacter } from "./use-presence";
 import { useSmoothScroll } from "./use-smooth-scroll";
 import { CharacterShell } from "@/components/character/shell";
@@ -37,8 +38,8 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
   const [character, dispatch] = useReducer(characterReducer, initialCharacter);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [returning, setReturning] = useState(false);
-  const [sound, setSound] = useState(false);
-  const [audioStatus, setAudioStatus] = useState<AudioStatus>("muted");
+  const [sound, setSound] = useState(true);
+  const [audioStatus, setAudioStatus] = useState<AudioStatus>("pending");
   const [accessories, setAccessories] = useState<string[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const scrollTo = useSmoothScroll(pathname, reducedMotion, menuOpen);
@@ -51,7 +52,7 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
   const trickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
-    setSound(false);
+    try { setSound(readPreference(localStorage, "portfolio-sound", true)); } catch { setSound(true); }
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedMotion(media.matches);
     update(); media.addEventListener("change", update);
@@ -71,6 +72,24 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
   }, [audio, sound]);
 
   const playSound = useCallback((effect: SoundEffect = "blip") => { void audio.play(effect); }, [audio]);
+  useEffect(() => {
+    if (!sound || audioStatus !== "running") return;
+    const score = createPortfolioScore(playSound);
+    const visibility = () => score.setActive(!document.hidden);
+    visibility(); document.addEventListener("visibilitychange", visibility);
+    return () => { score.dispose(); document.removeEventListener("visibilitychange", visibility); };
+  }, [sound, audioStatus, playSound]);
+  useEffect(() => {
+    const target = (event: Event) => event.target instanceof Element ? event.target.closest("a,button,summary") : null;
+    const hover = (event: Event) => {
+      const control = target(event);
+      if (!control || control.matches(".sound-toggle") || (event instanceof PointerEvent && (event.pointerType !== "mouse" || (event.relatedTarget instanceof Node && control.contains(event.relatedTarget))))) return;
+      playSound("hover");
+    };
+    const click = (event: Event) => { const control = target(event); if (control?.matches("a")) playSound("navigate"); else if (control?.matches("summary")) playSound("glimmer"); };
+    document.addEventListener("pointerover", hover); document.addEventListener("focusin", hover); document.addEventListener("click", click);
+    return () => { document.removeEventListener("pointerover", hover); document.removeEventListener("focusin", hover); document.removeEventListener("click", click); };
+  }, [playSound]);
   const sleeping = useIdleCharacter(menuOpen || reducedMotion || character.mode !== "tour" || character.chapter === "hidden", playSound);
   useEffect(() => {
     const activationEvents = ["pointerdown", "pointerup", "mousedown", "touchstart", "touchend", "click", "keydown"] as const;
@@ -95,8 +114,9 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
     else if (before === "drag" && character.mode === "tour") { audio.stop(); playSound("drop"); }
     const cue = `${character.chapter}:${chapterStep(character.progress)}`;
     if (character.mode === "tour" && cue !== previousCue.current) {
+      const newChapter = previousCue.current.split(":")[0] !== character.chapter;
       previousCue.current = cue;
-      if (["hero", "contact", "error"].includes(character.chapter) || character.chapter.startsWith("project")) playSound("blip");
+      if (["hero", "contact", "error"].includes(character.chapter) || character.chapter.startsWith("project")) playSound(newChapter ? "chapter" : "blip");
     }
   }, [audio, character.mode, character.chapter, character.progress, playSound]);
 
@@ -225,17 +245,13 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
   return <RuntimeContext.Provider value={value}>
     {children}
     <CharacterShell />
-    <button className="sound-toggle" data-audio-state={audioStatus} aria-label={sound ? audioStatus === "running" ? "Mute sound" : "Activate sound" : "Enable sound"} aria-pressed={sound && audioStatus === "running"} title={sound && audioStatus !== "running" ? "Tap to activate sound" : undefined}
+    <button className="sound-toggle" data-audio-state={audioStatus} aria-label={sound ? "Mute sound" : "Enable sound"} aria-pressed={sound} title={sound && audioStatus !== "running" ? "Sound starts after your first interaction. Click to mute." : undefined}
       onClick={() => {
-      if (sound && audioStatus !== "running") {
-        void audio.unlock(true).then(ready => { if (ready) playSound("pat"); });
-        return;
-      }
       const next = !sound;
       audio.setEnabled(next); setSound(next);
+      try { localStorage.setItem("portfolio-sound", String(next)); } catch { /* Storage is optional. */ }
       if (next) void audio.unlock(true).then(ready => { if (ready) playSound("pat"); });
     }}>
-      {sound && audioStatus === "pending" && <span className="sound-activation-hint" aria-hidden="true">Tap for sound</span>}
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M11 5 5 9H2v6h3l6 4V5Z" />{sound ? <><path d="M15 8c3 2 3 6 0 8M18 5c5 4 5 10 0 14" /></> : <path d="m16 9 6 6m0-6-6 6" />}</svg>
     </button>
     <dialog ref={dialog} className="trick-dialog" onClose={() => setMenuOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) setMenuOpen(false); }}>

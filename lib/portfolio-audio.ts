@@ -1,8 +1,8 @@
 import type { Trick } from "./character-state";
 
 // Locally synthesized effects following the public sebg.ch sound design.
-// No recordings, remote scripts, or background music are loaded.
-export type SoundEffect = "blip" | "pat" | "giggle" | "grab" | "drop" | "dance" | "punch" | "panic" | "fly" | "vanish" | "hiccup" | "peekaboo" | "selfie" | "dizzy" | "sneeze" | "sulk" | "bell" | "whoosh" | "scratch" | "shatter" | "sleep" | "wake";
+// Effects and a quiet pentatonic score are synthesized locally; no audio downloads.
+export type SoundEffect = "ambient" | "hover" | "navigate" | "chapter" | "viewport" | "slider" | "glimmer" | "blip" | "pat" | "giggle" | "grab" | "drop" | "dance" | "punch" | "panic" | "fly" | "vanish" | "hiccup" | "peekaboo" | "selfie" | "dizzy" | "sneeze" | "sulk" | "bell" | "whoosh" | "scratch" | "shatter" | "sleep" | "wake";
 export const trickSound: Record<Trick, SoundEffect> = {
   Dance: "dance", "Punching bag": "punch", Panic: "panic", Fly: "fly", Vanish: "vanish", Hiccup: "hiccup", Peekaboo: "peekaboo", Selfie: "selfie", Dizzy: "dizzy", Sneeze: "sneeze", Sulk: "sulk",
 };
@@ -17,6 +17,7 @@ export function createPortfolioAudio(makeContext: () => AudioContext = browserCo
   let context: AudioContext | null = null, output: GainNode | null = null;
   let enabled = false, activated = false, revision = 0;
   let pendingEffect: SoundEffect | null = null;
+  let scoreBar = 0;
   const voices = new Map<AudioScheduledSourceNode, AudioNode[]>();
   const last = new Map<SoundEffect, number>();
   function updateStatus() {
@@ -80,7 +81,7 @@ export function createPortfolioAudio(makeContext: () => AudioContext = browserCo
       if (context.state !== "running") await context.resume();
       if (!enabled || ticket !== revision || context.state !== "running") return false;
       const ctx = context, destination = output, now = ctx.currentTime + .01;
-      const interval = effect === "blip" ? .12 : effect === "scratch" ? .06 : 0;
+      const interval = effect === "blip" ? .12 : effect === "scratch" ? .06 : effect === "hover" ? .1 : effect === "slider" ? .09 : effect === "ambient" ? 1.5 : 0;
       if (now - (last.get(effect) ?? -Infinity) < interval) return false;
       last.set(effect, now);
       const envelope = (at: number, peak: number, duration: number) => {
@@ -116,6 +117,19 @@ export function createPortfolioAudio(makeContext: () => AudioContext = browserCo
         source.start(at); source.stop(at + duration);
       };
       switch (effect) {
+        case "ambient": {
+          const phrases = [[293.66, 440, 587.33, 659.25], [329.63, 493.88, 659.25, 587.33], [246.94, 369.99, 493.88, 440], [220, 329.63, 440, 587.33]];
+          const phrase = phrases[scoreBar++ % phrases.length];
+          tone(now, "sine", phrase[0] / 2, phrase[0] / 2, 1.5, .022);
+          phrase.forEach((pitch, i) => tone(now + i * .4, "sine", pitch, pitch, .8, .018));
+          break;
+        }
+        case "hover": tone(now, "sine", 880, 1047, .045, .035); break;
+        case "navigate": tone(now, "triangle", 330, 659, .13, .075); tone(now + .075, "sine", 880, 1175, .18, .05); break;
+        case "chapter": [293.66, 440, 587.33].forEach((pitch, i) => tone(now + i * .065, "sine", pitch, pitch, .35, .065)); noise(now, .22, .025, "bandpass", 350, 1500); break;
+        case "viewport": tone(now, "sine", 523, 784, .08, .07); tone(now + .065, "triangle", 784, 1047, .12, .05); break;
+        case "slider": tone(now, "sine", 660, 440, .035, .035); break;
+        case "glimmer": [1175, 1568, 1760].forEach((pitch, i) => tone(now + i * .075, "sine", pitch, pitch, .26, .06)); break;
         case "blip": { const pitch = 392 * 2 ** (Math.random() * 5 / 12); tone(now, "triangle", pitch * 1.25, pitch, .07, .1); break; }
         case "sleep": {
           const at = now + .35, oscillator = ctx.createOscillator(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();

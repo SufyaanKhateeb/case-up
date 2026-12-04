@@ -34,6 +34,6 @@ export function scratchComplete(cleared: number, total: number) {
   return total > 0 && cleared / total >= 0.42;
 }
 
-export function readPreference(storage: Pick<Storage, "getItem"> | null, key: string) {
-  try { return storage?.getItem(key) === "true"; } catch { return false; }
+export function readPreference(storage: Pick<Storage, "getItem"> | null, key: string, fallback = false) {
+  try { const value = storage?.getItem(key); return value === "true" ? true : value === "false" ? false : fallback; } catch { return fallback; }
 }

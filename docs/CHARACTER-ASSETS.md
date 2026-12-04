@@ -58,21 +58,22 @@ selfie, peekaboo and sneeze poses. Sleep uses a filtered breathing/yawn sweep an
 wake uses two short rising notes. Word-reveal tweens emit rate-limited blips in
 both scroll directions, including the biography. No recordings or remote audio
 scripts load.
-Audio starts muted on every page load/reload; the old saved sound preference is
-ignored. Sound remains enabled during client-side navigation only when explicitly
-enabled in the current visit. The toggle unlocks/resumes the
-context inside a deliberate gesture and plays a confirmation. Muting, hiding the
-tab, changing routes or interrupting a trick stops queued voices; unmount closes
-the context. Speech and scratch effects are rate limited. Unsupported audio is
-optional and cannot block navigation or character interactions.
-The control reflects the context's actual state: enabled audio waiting
-for browser activation is labeled “Activate sound”, rather than “Mute sound”.
-Its first activation click resumes audio without toggling the current choice
-off. Global activation listeners skip the sound button so pointerdown cannot
-change its Activate action into Mute before click. Pending activation
-shows “Tap for sound”. No context is created or resumed on load, idle, scroll,
-focus or visibility alone before browser user activation. Once activated, effects
-can recover a suspended context, and state changes update the control directly.
+Sound is enabled for new visitors by default. The `portfolio-sound` preference
+preserves an explicit mute across reloads. Browser autoplay rules still apply:
+no context is created or resumed before a permitted user interaction. The toggle
+always reflects the chosen setting and can mute even before activation.
+
+After activation, `lib/portfolio-score.ts` schedules a quiet, four-phrase
+pentatonic synth score. It owns one timer, pauses when the tab is hidden or muted,
+and cleans up on unmount. Hover/focus notes, navigation sweeps, chapter chimes,
+preview-switch tones, comparison-slider ticks, and hint sparkles complement the
+existing character and reveal effects. Hover, slider, speech, scratch, and music
+cues are rate limited. No audio downloads or external services are needed.
+
+Muting, hiding the tab, changing routes or interrupting a trick stops queued
+voices; unmount closes the context. The score resumes on its next phrase after
+an interruption. Once activated, effects can recover a suspended context.
+Unsupported audio remains optional and cannot block navigation.
 The matching PNG poster covers scene loading, unavailable WebGL, and context loss.
 HTML content and navigation remain usable. Reduced motion retains a static pose
 and text feedback, and hidden scenes pause their rendering and timelines.
