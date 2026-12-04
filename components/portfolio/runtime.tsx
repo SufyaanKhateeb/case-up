@@ -119,6 +119,7 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
     dispatch({ type: "release" });
     setMenuOpen(false);
     gsap.registerPlugin(ScrollTrigger);
+    let stopBubbleSkew = () => {};
     const context = gsap.context(() => {
       const sections = gsap.utils.toArray<HTMLElement>("[data-character]");
       sections.forEach((section) => {
@@ -150,6 +151,30 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
         update();
       });
       if (!reducedMotion) {
+        const chapters = gsap.utils.toArray<HTMLElement>(".project-chapter");
+        chapters.forEach(chapter => {
+          const chars = chapter.querySelectorAll(".title-char");
+          const link = chapter.querySelector(".chapter-header > a");
+          gsap.set(chars, { yPercent: 150 });
+          gsap.timeline({ scrollTrigger: { trigger: chapter, start: "top bottom", end: "top top", scrub: true } })
+            .fromTo(chars, { yPercent: 150 }, { yPercent: 0, stagger: { amount: .1 }, duration: .25, ease: "power3.out", immediateRender: false }, .65)
+            .fromTo(link, { autoAlpha: 0 }, { autoAlpha: 1, duration: .15, immediateRender: false }, .85);
+        });
+        if (chapters.length) {
+          const setSkew = gsap.quickSetter(".chapter-bubble", "skewY", "deg");
+          const motion = { skew: 0 };
+          let settle: gsap.core.Tween | undefined;
+          ScrollTrigger.create({
+            trigger: chapters[0], endTrigger: chapters[chapters.length - 1], start: "top bottom", end: "bottom top",
+            onUpdate: self => {
+              const skew = gsap.utils.clamp(-7, 7, self.getVelocity() / -350);
+              if (Math.abs(skew) <= Math.abs(motion.skew)) return;
+              motion.skew = skew;
+              settle = gsap.to(motion, { skew: 0, duration: 1, ease: "elastic.out(1, 0.35)", overwrite: true, onUpdate: () => setSkew(motion.skew) });
+            },
+          });
+          stopBubbleSkew = () => { settle?.kill(); setSkew(0); };
+        }
         gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
           gsap.fromTo(element, { y: 36, opacity: 0 }, {
             y: 0, opacity: 1, duration: 0.85, ease: "power3.out",
@@ -159,10 +184,10 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
         const words = gsap.utils.toArray<HTMLElement>(".bio-word");
         if (words.length) {
           const cue = createWordCue(words.length, () => playSound("blip"));
-          gsap.set(words, { opacity: .16 });
+          gsap.set(words, { opacity: .12 });
           gsap.to(words, {
-            opacity: 1, stagger: 0.15, ease: "none", onUpdate: function () { cue(this.progress()); },
-            scrollTrigger: { trigger: ".introduction", start: () => landscape() ? "top top" : "top 50%", end: () => landscape() ? "bottom bottom" : "bottom 50%", scrub: true, invalidateOnRefresh: true },
+            opacity: 1, duration: .5, stagger: .5, ease: "none", onUpdate: function () { cue(this.progress()); },
+            scrollTrigger: { trigger: ".introduction", start: () => innerWidth >= 768 ? "top top" : "top 50%", end: () => innerWidth >= 768 ? "bottom bottom" : "bottom 50%", scrub: true, invalidateOnRefresh: true },
           });
         }
       }
@@ -188,7 +213,7 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
       } catch { /* A malformed URL fragment should not interrupt the page. */ }
     });
     window.addEventListener("load", refresh);
-    return () => { alive = false; window.removeEventListener("load", refresh); context.revert(); };
+    return () => { alive = false; window.removeEventListener("load", refresh); stopBubbleSkew(); context.revert(); };
   }, [pathname, reducedMotion, audio, playSound]);
 
   useEffect(() => {

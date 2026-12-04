@@ -20,16 +20,19 @@ export type Project = {
   mobile?: ProjectMedia;
   tablet?: ProjectMedia;
   comparison?: ProjectMedia;
+  comparisonLabel?: string;
+  mediaNote?: string;
   sections: { title: string; body: string; media?: ProjectMedia }[];
 };
 
 // Projects/links come from content-test@9471953. Profile and employment are
 // updated from the two latest résumés supplied by Sufyaan in this chat.
 export const portfolio = {
+  siteUrl: "https://sufyaankhateeb.site",
   name: "Sufyaan Khateeb",
   shortName: "Sufyaan",
   title: "Software engineer",
-  headline: { firstLine: "I build software", secondLine: "for a", emphasis: "better future." },
+  headline: { firstLine: "Thoughtful software.", secondLine: "", emphasis: "From the inside out." },
   biography: "I’m a software engineer building reliable backend systems and data pipelines with Python, Java and Go. From event-driven orchestration to thoughtful interfaces, I connect the pieces that make software work.",
   availability: "Let’s talk about what we can build together.",
   email: "sufyaankhateeb@gmail.com",
@@ -92,8 +95,8 @@ export const portfolio = {
   ],
   education: { degree: "B.E. in Information Science", institution: "M.S. Ramaiah Institute of Technology", period: "2019–2023" },
   dialogue: {
-    welcome: "Hi, I’m Sufyaan. Scroll down and I’ll show you around.",
-    returning: "Hey, you’re back! Ready for another look?",
+    welcome: "Hi, I’m Sufyaan. Let’s explore.",
+    returning: "Welcome back. Let’s explore.",
     intro: "Interfaces, services, and the connections between them.",
     work: "A few things I’ve been building.",
     contact: "Have something in mind? Let’s talk.",
@@ -104,21 +107,34 @@ export const portfolio = {
 export const projects: Project[] = [
   {
     slug: "placement-app", title: "Placement App", role: "Full-stack development",
-    stack: ["React", "Golang", "Zustand", "REST APIs", "Authentication"],
-    color: "#173344", ink: "#f8f9f2", illustration: "orb", status: "draft",
+    stack: ["React", "TypeScript", "UI SDK", "Effect", "Go", "PostgreSQL", "Vercel"],
+    color: "#173344", ink: "#f8f9f2", illustration: "orb", status: "ready",
     previewCopy: { firstLine: "Your next", emphasis: "opportunity." },
-    summary: "A full-stack placement portal bringing student dashboards and backend services together around the job application flow.",
+    url: "https://placement-app-beta.vercel.app/",
+    thumbnail: { src: "/projects/placement-app/preview-desktop-light.jpg", alt: "Redesigned Placement App development preview with student and coordinator entry points" },
+    desktop: { src: "/projects/placement-app/preview-desktop-light.jpg", alt: "Redesigned Placement App development preview: Your campus. Your next chapter., with student sign-in and a connected placement workflow" },
+    mobile: { src: "/projects/placement-app/preview-mobile.jpg", alt: "The redesigned Placement App development preview on a mobile screen" },
+    comparison: { src: "/projects/placement-app/preview-desktop-dark.jpg", alt: "The same redesigned Placement App development preview in dark mode" },
+    comparisonLabel: "Compare light and dark themes",
+    mediaNote: "Latest UI shown from development. The live site may show an earlier release.",
+    summary: "I started Placement App to make placements easier at my own college. That idea grew into a platform I now want to develop for other colleges. I’m building both the React frontend and Go API, connecting the student experience with coordinator tools, permissions, application history and deployment.",
     contributions: [
-      "Built frontend dashboards and backend services for the placement portal.",
-      "Connected the application through REST APIs and authentication.",
+      "Built a typed form builder with validation rules, shared drafts and immutable published versions.",
+      "Implemented submission review, field-specific change requests, verification and traceable access grants.",
+      "Added targeted job publishing, a searchable opportunity feed and permission-scoped applicant lists.",
+      "Built in-app application forms, answer updates, application history and user/admin notifications.",
+      "Implemented Google sign-in, email-code verification, custom roles, admin invitations and access auditing.",
+      "Added an organization data connector and a release workflow for the React UI, Go API and Neon migrations.",
     ],
     repositories: [
       { label: "Frontend", url: "https://github.com/sufyaankhateeb/placement-app-ui" },
       { label: "Backend", url: "https://github.com/sufyaankhateeb/placement-app-api" },
     ],
     sections: [
-      { title: "Bringing the process together", body: "The placement portal supports students through the job application flow, bringing the frontend experience and backend services into one application." },
-      { title: "Across the stack", body: "I worked on both frontend dashboards and backend services. The interface uses React and Zustand, with Golang services, REST APIs and authentication forming the backend foundation." },
+      { title: "Forms that keep their context", body: "Admins can build forms with typed fields and validation rules, preview them, and publish a version for users to complete. Shared drafts use revision checks so an older save cannot overwrite newer work. Submissions retain their original form version, prevent duplicates, and stay on the same record through requested revisions. Reviewers can approve a response or leave field-specific feedback; approval records verification and can unlock a follow-up form or grant an eligible role." },
+      { title: "From opportunity to follow-through", body: "The job composer lets coordinators save drafts, choose verified audiences and roles, preview a post, and publish it to eligible users. The latest repository work adds a searchable feed with company identity, deadlines and Apply states, optional in-app application forms, and permission-scoped applicant lists. When questions change, existing applicants can update their answers without losing their original receipt. My Applications preserves recorded answer history, while an in-app inbox connects users and admins to relevant submissions, reviews and opportunities. These newer workflows are implemented on main; their production promotion is tracked separately." },
+      { title: "Identity and access, throughout", body: "Password and Google sign-in establish identity, with email-code verification and account-linking safeguards. Protected API requests resolve current database-backed permissions and check record ownership. Admins can manage custom roles, invite or promote administrators, and inspect access changes. Approval-based grants remain linked to the submission that created them, keeping verification separate from administrator privileges.", media: { src: "/projects/placement-app/sign-in.jpg", alt: "The deployed Placement App user sign-in screen, offering Google and email sign-in with a separate admin entry point" } },
+      { title: "Two repositories. One application.", body: "The frontend uses React, TypeScript, UI SDK components and Effect; the Go REST API stores application data in Neon PostgreSQL. A paired GitHub Actions release builds both repositories, applies migrations and promotes them to one HTTPS origin on Vercel. The newest data connector accepts versioned organization records, matches verified accounts and reports updated, unchanged and rejected rows. Manual and scheduled runs share a PostgreSQL lock to prevent overlap. Its production source and recurring scheduler still need configuration." },
     ],
   },
   {
@@ -168,7 +184,7 @@ export const scenes = projects.slice(0, 3).map((project, index) => ({
   side: index === 1 ? "right" : "left",
   demo: (["compare", "scratch", "variants"] as const)[index],
   dialogue: [
-    ["First up: a placement portal built across the stack.", "React on the frontend. Golang behind the scenes.", "These are illustrative views. The code is one click away."],
+    ["This started as an idea for my own college.", "Now I’m building with other colleges in mind, too.", "Compare light and dark, then explore the live app."],
     ["Next, a real-time chat application.", "Custom authentication meets socket-based communication.", "Scratch to reveal the preview, then explore the project."],
     ["And this is my own little corner of the web.", "Typography, motion, and a character with a few tricks.", "Switch the views to explore the responsive layout."],
   ][index],
@@ -178,7 +194,50 @@ export function getProject(slug: string) {
   return projects.find((project) => project.slug === slug);
 }
 
+// Verified against completed implementation work; these are decisions, not metrics.
+export const placementProductStory = {
+  heading: "A local problem. A broader ambition.",
+  introduction: "Placement App began with a straightforward goal: make the placement process easier for students and coordinators at my college. As I developed it, I started thinking beyond a single campus—could the same foundation help other colleges manage their placements and communication?",
+  stages: [
+    { label: "THE STARTING POINT", title: "My college", body: "I initially wanted to build this for my own college, bringing the student and placement-coordinator experience into one application." },
+    { label: "WHAT I’M BUILDING", title: "A working foundation", body: "Forms, reviews, opportunities and applications now connect through a React interface and Go API. Building it across the stack lets me work through both the product experience and the systems behind it." },
+    { label: "THE NEXT CHAPTER", title: "A product for colleges", body: "My next goal is to develop this into a full-fledged application that colleges can adopt and pay for. That means continuing to refine useful features around the needs of students and placement teams." },
+  ],
+};
+
+export const placementEngineering = [
+  { challenge: "Two coordinators edit the same form.", decision: "Revision checks and immutable published versions.", explanation: "A stale save returns a conflict instead of replacing newer work. Submitted answers retain the form version they were written against.", skill: "Data modeling · Concurrency" },
+  { challenge: "Access changes while someone is signed in.", decision: "Resolve current permissions on protected API requests.", explanation: "Authentication identifies the account; database-backed permissions and ownership checks decide what it can do. Revocation takes effect on the next protected request.", skill: "API design · Authorization" },
+  { challenge: "Requests are retried. History still has to make sense.", decision: "Prevent duplicate records and preserve answer revisions.", explanation: "Repeat application requests retain the original receipt. Later answer updates remain part of the same application, with recorded versions rather than an overwritten history.", skill: "Reliability · State transitions" },
+];
+
 export function getNextProject(slug: string) {
   const index = projects.findIndex((project) => project.slug === slug);
   return index < 0 ? undefined : projects[(index + 1) % projects.length];
 }
+
+// Editorial direction for the isolated selected-work prototype.
+export const caseDirections: Record<string, { first: string; second: string; accent: string; surface: string; kicker: string; idea: string }> = {
+  "placement-app": { first: "Campus, connected.", second: "Possibility, ahead.", accent: "#c7f284", surface: "#dbe7d8", kicker: "A college problem. A bigger ambition.", idea: "Less chasing updates. More moving forward." },
+  "real-time-chat": { first: "A little closer.", second: "In real time.", accent: "#d1b6fb", surface: "#e0d8ee", kicker: "Full-stack engineering, in conversation.", idea: "A connection is only the beginning." },
+  "portfolio": { first: "A space for ideas.", second: "And a little play.", accent: "#fae767", surface: "#e9e6d3", kicker: "Design meets code. Personality included.", idea: "Make the work feel like the person behind it." },
+};
+
+export const walkthroughs: Record<string, { label: string; word: string; statement: string; steps: string[] }> = {
+  "placement-app": { label: "PRODUCT ENGINEERING", word: "CAMPUS", statement: "One campus. A world of possibility.", steps: ["The bigger picture", "Every screen, connected", "A different light"] },
+  "real-time-chat": { label: "REAL-TIME SYSTEMS", word: "HELLO", statement: "Good things start with a connection.", steps: ["Under the surface", "Follow your curiosity", "Make the connection"] },
+  "portfolio": { label: "CODE × PERSONALITY", word: "PLAY", statement: "Serious about the work. Playful by design.", steps: ["A space for ideas", "A little perspective", "Built to move with you"] },
+};
+
+export const homeEditorial = {
+  heroLabel: "SOFTWARE ENGINEERING", heroNote: "WITH A LITTLE PERSONALITY.",
+  heroDescription: "Software engineer building reliable systems and thoughtful digital experiences.",
+  heroSignature: "IDEAS INTO REALITY", aboutLabel: "THE PERSON BEHIND THE PIXELS",
+  workLabel: "A FEW THINGS I’VE BUILT", workNote: "CODE, CURIOSITY & FOLLOW-THROUGH",
+  workHeading: ["The project", "index."], workInvitation: "Made to be explored.",
+  experienceLabel: "THE WORK BEHIND THE WORK", experienceNote: "EXPERIENCE & CAPABILITIES",
+  experienceHeading: ["Built through", "experience."], toolkitLabel: "MY TOOLKIT",
+  toolkitHeading: ["Across the stack.", "Between the pieces."], foundationLabel: "THE FOUNDATION",
+  contactLabel: "GOOD WORK STARTS WITH A CONVERSATION.", contactHeading: ["Have an idea?", "Let’s make it real."],
+  closing: "Always curious. Always building.",
+};

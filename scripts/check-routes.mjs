@@ -27,6 +27,13 @@ for (const [route, type] of [
   ["/projects/portfolio/desktop.jpg", "image/jpeg"],
   ["/projects/portfolio/desktop-1920.jpg", "image/jpeg"],
   ["/projects/portfolio/mobile.jpg", "image/jpeg"],
+  ["/projects/placement-app/desktop-light.jpg", "image/jpeg"],
+  ["/projects/placement-app/desktop-dark.jpg", "image/jpeg"],
+  ["/projects/placement-app/mobile.jpg", "image/jpeg"],
+  ["/projects/placement-app/sign-in.jpg", "image/jpeg"],
+  ["/projects/placement-app/preview-desktop-light.jpg", "image/jpeg"],
+  ["/projects/placement-app/preview-desktop-dark.jpg", "image/jpeg"],
+  ["/projects/placement-app/preview-mobile.jpg", "image/jpeg"],
 ]) {
   const response = await fetch(new URL(route, base));
   assert.equal(response.status, 200, route);

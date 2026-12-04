@@ -45,7 +45,7 @@ export function CharacterShell() {
     : character.trick ? trickDialogue[character.trick]
     : scene ? scene.dialogue[chapterStep(character.progress)]
     : chapter === "contact" ? portfolio.dialogue.contact
-    : chapter === "error" ? ["hat", "glasses"].every((name) => accessories.includes(name)) ? "Looking sharp. Thanks for the help!" : portfolio.dialogue.error
+    : chapter === "error" ? ["headphones", "glasses"].every((name) => accessories.includes(name)) ? "Looking sharp. Thanks for the help!" : portfolio.dialogue.error
     : chapter === "detail" ? "Here’s a closer look."
     : returning ? portfolio.dialogue.returning : portfolio.dialogue.welcome;
 
@@ -94,11 +94,11 @@ export function CharacterShell() {
   return <aside className={`character-stage ${chapter === "hero" ? "is-hero" : ""} ${compact ? "is-compact" : ""} ${hidden ? "is-hidden" : ""} ${chapter === "detail" ? "is-detail" : ""} ${scene ? `is-project is-${scene.side}` : ""} ${character.mode === "drag" ? "is-dragging" : ""}`} ref={stage} aria-label="Interactive portfolio guide">
     <span className="character-grid-measure" aria-hidden="true" />
     <div className="character-badge" aria-hidden="true" />
-    <div className="character-render"><SceneBoundary>{webgl ? <CharacterScene state={{ ...character, chapter }} tour={tour} look={look} accessories={[...accessories, ...(character.chapter === "project-one" ? ["watch"] : character.chapter === "project-two" ? ["glasses"] : character.chapter === "project-three" ? ["hat"] : [])]} active={active && !hidden} reducedMotion={reducedMotion} sleeping={sleeping} onFailure={() => setWebgl(false)} /> : null}</SceneBoundary></div>
+    <div className="character-render"><SceneBoundary>{webgl ? <CharacterScene state={{ ...character, chapter }} tour={tour} look={look} accessories={[...accessories, ...(character.chapter === "project-one" ? ["watch"] : character.chapter === "project-two" ? ["glasses"] : character.chapter === "project-three" ? ["headphones"] : [])]} active={active && !hidden} reducedMotion={reducedMotion} sleeping={sleeping} onFailure={() => setWebgl(false)} /> : null}</SceneBoundary></div>
     <div className="character-fallback" aria-hidden="true" style={{ display: webgl ? "none" : undefined }}>{!webgl && <Poster />}</div>
     <div className="speech-bubble" role="status" aria-live="polite" aria-hidden={character.mode === "tour" && !["hero", "contact", "error", "detail"].includes(chapter)}>{dialogue}</div>
     <div className="character-grab" role="button" tabIndex={hidden ? -1 : 0} aria-label={compact ? "Open character tricks" : "Move the character. Use arrow keys to move, Enter for tricks, Escape to reset."}
-      onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const item = event.dataTransfer.getData("text/character-accessory"); if (["hat", "glasses"].includes(item)) equip(item); }}
+      onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const item = event.dataTransfer.getData("text/character-accessory"); if (["headphones", "glasses"].includes(item)) equip(item); }}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openTricks(); }
         if (event.key === "Escape") { putDown(true); releaseTween.current?.kill(); moveOffset({ x: 0, y: 0 }); dispatch({ type: "release" }); }

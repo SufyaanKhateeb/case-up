@@ -133,7 +133,8 @@ function PrintedCharacter({ state, tour, accessories, active, reducedMotion, sle
         const scale = tour.current.radius / HEAD_RADIUS;
         const aim = target ? { x: (target.left + target.width / 2 - tour.current.x) / scale, y: (tour.current.y - target.top - target.height / 2) / scale } : undefined;
         if (chapter?.startsWith("project") && previousCue.current.chapter === chapter && previousCue.current.step !== swipeStep) animation.swipe(direction, aim);
-        animation.gesture(gesture, direction, aim);
+        // Wave toward the outside edge; project gestures still point at the work.
+        animation.gesture(gesture, gesture === "wave" ? -direction : direction, aim);
       }
       else if (previousMode.current === "drag") animation.release();
       else animation.rest();
@@ -152,7 +153,6 @@ function PrintedCharacter({ state, tour, accessories, active, reducedMotion, sle
       if (worn) object.visible = true;
       timeline.to(object.scale, { x: worn ? 1 : 0, y: worn ? 1 : 0, z: worn ? 1 : 0, duration: reducedMotion ? 0 : worn ? .5 : .2, ease: worn ? "back.out(2.5)" : "power2.in", onUpdate: invalidate, onComplete: () => { object.visible = worn; invalidate(); } }, 0);
     });
-    timeline.to(rig.curls.scale, { x: names.includes("hat") ? .82 : 1, y: names.includes("hat") ? .82 : 1, z: names.includes("hat") ? .82 : 1, duration: reducedMotion ? 0 : .4, onUpdate: invalidate }, 0);
     return () => { timeline.kill(); };
   }, [accessoryKey, reducedMotion, rig, invalidate]);
   useEffect(() => () => {

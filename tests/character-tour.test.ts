@@ -79,3 +79,11 @@ test("mobile outro fits below footer controls instead of covering their click ta
   assert.ok(tallerText.radius < frame.radius);
   assert.ok(tallerText.y - tallerText.radius * 1.2 > footerBottom + 60);
 });
+
+test("badge expansion keeps the travelling sweatshirt inside a portrait crop", () => {
+  const outro = tourPlacement("outro", viewport);
+  const early = blendTour(badge, outro, .5, 1, viewport.width);
+  assert.ok(early.clip < early.radius * 3, "mid-transition body should remain cropped");
+  const end = blendTour(badge, outro, 1, 1, viewport.width);
+  near(end.clip, outro.clip);
+});

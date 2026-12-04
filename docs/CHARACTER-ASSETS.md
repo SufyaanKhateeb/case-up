@@ -12,6 +12,9 @@ See `CHARACTER-REFERENCE.md` for source inspection and provenance.
 - `components/character/sweatshirt.ts`: straight, relaxed torso, rounded shoulders,
   ribbed crew neck, and a shooting-star chest emblem conforming to the fabric.
   Matching sleeves/cuffs use the existing articulated arm pivots in `model.ts`.
+- `components/character/headphones.ts`: fitted over-ear cups, cushions, metallic
+  plates and a curved headband. Replaces the cap in the portfolio chapter and 404
+  accessory tray; hair stays at its natural scale.
 - `components/character/sunglasses.ts`: thick Wayfarer-style frames, opaque
   smoked lenses, reflections, camera details, and temples. The bow tie is removed.
 - `components/character/motion.ts`: facial/hand presets and owned timelines for

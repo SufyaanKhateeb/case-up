@@ -43,9 +43,18 @@ so animation, gesture cues and accessories still match the chapters.
 
 ## Media handoff
 
-Placement App and Chat currently use explicitly labeled illustrative artwork;
-it is not presented as a screenshot or faithful application demonstration.
-Supply desktop/mobile screenshots for them under `public/projects/<slug>/`.
+Placement App now presents captures of its redesigned local UI, labeled as development
+previews. Original public-site captures are preserved alongside them under
+`public/projects/placement-app/`: light/dark desktop, mobile and sign-in. Its first
+chapter compares the same homepage in light and dark themes. The work card and
+case study use these same assets and link to the live Vercel application. Completed
+Linear work and repository sources underpin the expanded content; deployment
+boundaries and screenshot provenance are recorded in `docs/projects/placement-app.md`.
+Screenshots do not depict authenticated forms, job feeds or real student records.
+
+Chat still uses explicitly labeled illustrative artwork; it is not presented as a
+screenshot or faithful application demonstration. Supply its desktop/mobile
+screenshots under `public/projects/<slug>/`.
 Set `desktop`, `mobile`, `thumbnail`, and optional `tablet` / `comparison` to
 `{ src, alt }`. Case-study sections can also supply `media`.
 
@@ -64,6 +73,7 @@ model. See the adjacent prompt/production notes before implementing that look.
 
 ## Remaining release inputs
 
-- Placement App and Chat screenshots, project dates and richer case-study detail.
+- Authenticated Placement App workspace captures and confirmation of newer
+  production rollouts; Chat screenshots, dates and richer case-study detail.
 - Availability wording, any desired changes to the imported biography and links.
 - Review of the character likeness concept before changing the procedural rig.
