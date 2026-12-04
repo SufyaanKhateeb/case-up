@@ -19,11 +19,15 @@ export function tourPlacement(kind: TourKind, viewport: TourViewport, textBottom
   if (kind === "badge") return { ...frame, x: m + 42, y: h - m - 42, radius: 84 * .28, turn: 0, clip: 42, badge: 1 };
   if (kind === "left" || kind === "right") {
     const right = kind === "right";
-    if (w < 768 || h >= w) return { ...frame, x: span(right ? 4 : 1, right ? 4 : 1), y: h * .92 - 64, radius: h * .075, turn: right ? -.2 : .2, beside: 1 };
+    if (compact) {
+      const radius = Math.min(h * .075, w * .14);
+      const x = clamp(span(right ? 4 : 1, right ? 4 : 1), m + radius * 1.3, w - m - radius * 1.3);
+      return { ...frame, x, y: h - radius * 1.8, radius, turn: right ? -.2 : .2, beside: 1 };
+    }
     return { ...frame, x: span(right ? 10 : 1, right ? 12 : 3), y: h - Math.min(h * .36, w * .216), radius: Math.min(h * .15, w * .09), turn: right ? -.2 : .2, bubble: columns(3) };
   }
   if (kind === "detail") return { ...frame, x: w < 768 ? span(3, 4) : span(10, 12), y: h * (w < 768 ? .9 : .62), radius: h * (w < 768 ? .06 : .14) };
-  if (kind === "outro" && w < 768 && textBottom !== undefined) {
+  if (kind === "outro" && compact && textBottom !== undefined) {
     const ceiling = textBottom + m;
     const radius = Math.max(12, Math.min(h * .12, w * .28, (h - ceiling) / 3.75));
     return { ...frame, x: span(1, 3), y: Math.max(h * .76, ceiling + radius * 1.75), radius };

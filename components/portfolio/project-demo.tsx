@@ -46,7 +46,7 @@ export function ProjectDemo({ project, sceneId, kind }: { project: Project; scen
       <div className="phone-demo"><DeviceFrame project={project} mobile /></div>
       <div className="comparison-demo" aria-hidden={step !== 2}>
         <div className="comparison-images"><ProjectArt project={project} /><div className="comparison-overlay" style={{ clipPath: `inset(0 ${100 - comparison}% 0 0)` }}><ProjectArt project={project} variant={1} mediaOverride={project.comparison} /></div><span className="comparison-line" style={{ left: `${comparison}%` }}>↔</span></div>
-        <label className="comparison-control">{project.comparisonLabel ?? "Explore the comparison"}<input type="range" min="0" max="100" value={comparison} disabled={step !== 2} onChange={(event) => setComparison(Number(event.target.value))} aria-label={project.comparisonLabel ?? "Compare project views"} /><span>{comparison}%</span></label>
+        <label className="comparison-control">{project.comparisonLabel ?? "Explore the comparison"}<input type="range" min="0" max="100" value={comparison} disabled={step !== 2} onChange={(event) => { setComparison(Number(event.target.value)); playSound("slider"); }} aria-label={project.comparisonLabel ?? "Compare project views"} /><span>{comparison}%</span></label>
       </div>
     </>}
     {kind === "scratch" && <div className="scratch-demo">
@@ -84,12 +84,12 @@ export function ProjectDemo({ project, sceneId, kind }: { project: Project; scen
           }} onPointerCancel={() => { drawing.current = false; scratchStart.current = null; previous.current = null; }} /><div className="scratch-label" aria-hidden="true"><span>There’s more than<br />meets the eye.</span><small>Scratch to discover ↗</small></div></>}
         </div>
       </div>
-      <div className="demo-controls"><button className="pill pill-small" onClick={() => { setHint(!hint); playSound("blip"); }} aria-expanded={hint}>{hint ? "Hide hint" : "A little hint"}<span>✳</span></button><button className="pill pill-small" onClick={() => revealed ? setRevealed(false) : reveal()}>{revealed ? "Try again" : "Reveal preview"}<span>↗</span></button></div>
+      <div className="demo-controls"><button className="pill pill-small" onClick={() => { setHint(!hint); playSound("glimmer"); }} aria-expanded={hint}>{hint ? "Hide hint" : "A little hint"}<span>✳</span></button><button className="pill pill-small" onClick={() => revealed ? setRevealed(false) : reveal()}>{revealed ? "Try again" : "Reveal preview"}<span>↗</span></button></div>
       <p className="demo-status" role="status">{revealed ? "There it is. A fresh perspective." : hint ? "Drag across the dotted surface, or use Reveal preview." : "Drag sideways to scratch. Or reveal it with a click."}</p>
     </div>}
     {kind === "variants" && <div className={`variants-demo view-${variant}`}>
       <div className="variant-device"><DeviceFrame project={project} mobile={variant === 2} variant={variant} /></div>
-      <div className="view-switcher" role="group" aria-label="Project viewport"><button aria-pressed={variant === 0} onClick={() => { setVariant(0); playSound("blip"); }}>Desktop</button><button aria-pressed={variant === 1} onClick={() => { setVariant(1); playSound("blip"); }}>Tablet</button><button aria-pressed={variant === 2} onClick={() => { setVariant(2); playSound("blip"); }}>Mobile</button></div>
+      <div className="view-switcher" role="group" aria-label="Project viewport"><button aria-pressed={variant === 0} onClick={() => { setVariant(0); playSound("viewport"); }}>Desktop</button><button aria-pressed={variant === 1} onClick={() => { setVariant(1); playSound("viewport"); }}>Tablet</button><button aria-pressed={variant === 2} onClick={() => { setVariant(2); playSound("viewport"); }}>Mobile</button></div>
     </div>}
     </div>
     <div className="walkthrough-rail" aria-label="Current project chapter">{editorial.steps.map((label,index)=><div className={index === step ? "is-current" : ""} key={label}><span className="walkthrough-rail-track"><i style={{ transform: `scaleX(${index < step ? 1 : index > step ? 0 : Math.max(.08, Math.min(1, progress * 3 - index))})` }} /></span><span>{label}</span></div>)}</div>

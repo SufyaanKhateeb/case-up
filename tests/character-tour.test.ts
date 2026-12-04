@@ -26,6 +26,17 @@ test("landscape anchors match the source grid, head radius, and height", () => {
   near(short.radius, 58.5); near(short.y, 249.6);
 });
 
+test("compact guides leave the demo area free and their handles inside the viewport", () => {
+  for (const [width, height] of [[320, 568], [375, 667], [393, 852], [768, 1024]]) {
+    const view = { width, height, margin:18, gap:9 };
+    const left = tourPlacement("left", view), right = tourPlacement("right", view);
+    near(left.x + right.x, width);
+    assert.ok(left.x - left.radius * 1.3 >= view.margin - .01);
+    assert.ok(right.x + right.radius * 1.3 <= width - view.margin + .01);
+    assert.ok(left.y - left.radius * 1.2 >= height - Math.max(125, height * .225));
+  }
+});
+
 test("travel spans the entering viewport, reverses its turn, and never jumps at section edges", () => {
   const anchors = [{ top: 0, frame: hero }, { top: 900, frame: left }, { top: 2250, frame: right }];
   const a = sampleTour(1350, anchors, viewport);
