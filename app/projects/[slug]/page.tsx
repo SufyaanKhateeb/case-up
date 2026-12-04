@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Image from "next/image";
+import { sharingImage } from "@/lib/social-metadata";
 import { ShootingStar } from "@/components/portfolio/shooting-star";
 import { caseDirections, getNextProject, getProject, placementEngineering, placementProductStory, projects } from "@/content/portfolio";
 import { CaseComparison, CaseMotion, CaseShowcase } from "@/components/portfolio/case-experience";
@@ -12,7 +13,7 @@ export const dynamicParams = false;
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const project = getProject(params.slug);
   if (!project) notFound();
-  return { title: project.title, description: project.summary, robots: project.status !== "ready" ? { index: false, follow: false } : undefined };
+  return { title: project.title, description: project.summary, openGraph: { title: project.title, description: project.summary, url: `/projects/${project.slug}`, images: [sharingImage] }, twitter: { card: "summary_large_image", title: project.title, description: project.summary, images: [sharingImage.url] }, robots: project.status !== "ready" ? { index: false, follow: false } : undefined };
 }
 export default function ProjectPage({ params }: { params: { slug: string } }) {
   const project = getProject(params.slug); if (!project) notFound();
@@ -21,7 +22,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
   const links = [...(project.repositories ?? []), ...(project.repositoryUrl ? [{ label: "Source", url: project.repositoryUrl }] : []), ...(project.url ? [{ label: "Visit site", url: project.url }] : [])];
   return <main id="main" className={`folio-case folio-${project.slug}`} data-character="detail" style={{ "--folio-accent": direction.accent, "--folio-surface": direction.surface } as CSSProperties}>
     <CaseMotion key={project.slug} />
-    <header className="folio-nav"><Link href="/#work" className="folio-brand"><ShootingStar className="folio-signature" /><span>Sufyaan Khateeb<br /><small>Selected work</small></span></Link><nav aria-label="Project links">{links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<span aria-hidden="true"> ↗</span></a>)}<Link href="/#work" className="folio-close" aria-label="Back to all work">×</Link></nav></header>
+    <header className="folio-nav"><Link href="/#work" className="folio-brand"><span className="folio-signature" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" focusable="false"><path d="M24 3C27.5 16 32 20.5 45 24C32 27.5 27.5 32 24 45C20.5 32 16 27.5 3 24C16 20.5 20.5 16 24 3Z" fill="currentColor" /></svg></span><span>Sufyaan Khateeb<br /><small>Selected work</small></span></Link><nav aria-label="Project links">{links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<span aria-hidden="true"> ↗</span></a>)}<Link href="/#work" className="folio-close" aria-label="Back to all work" title="Back to all work"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></Link></nav></header>
     <article>
       <header className="folio-opening"><div className="folio-kicker"><span>{project.title}</span><span>{project.role}</span></div><h1 className="folio-hero-title"><span>{direction.first}</span><span>{direction.second}</span></h1><div className="folio-opening-bottom"><p>{direction.kicker}</p><a href="#product-story">Discover the project <span aria-hidden="true">↓</span></a></div></header>
       <CaseShowcase project={project} />

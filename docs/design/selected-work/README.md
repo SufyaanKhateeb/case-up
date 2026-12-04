@@ -27,4 +27,4 @@ Portfolio headings, with no console errors captured. Not a complete device,
 assistive-technology or reduced-motion browser audit.
 
 `desktop.jpg` records the opening composition at the default browser viewport.
-This branch has not been pushed, merged or deployed.
+Implementation is isolated on this branch for review; merging and deployment are separate.
