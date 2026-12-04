@@ -1,6 +1,5 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../tailwind.config.ts";
 
 :root { --blue: #365de6; --paper: #f8f9f2; --black: #111210; --gutter: clamp(20px, 2.1vw, 40px); --grid-color: #11121012; --columns: 4; color-scheme: light; }
 * { box-sizing: border-box; }

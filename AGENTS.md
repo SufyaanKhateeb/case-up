@@ -36,13 +36,15 @@ Do not invent credentials, projects, outcomes, or testimonials.
 
 ## Stack and commands
 
-Next.js 14 App Router, React 18, strict TypeScript, Tailwind 3, GSAP ScrollTrigger,
-Three.js, and React Three Fiber 8. Use Node 22 (validated on 22.19.0), npm, and the
-committed lockfile. R3F 9 requires React 19; do not mix those major versions.
+Next.js 16 App Router, React 19, strict TypeScript 6, Tailwind 4, GSAP ScrollTrigger,
+Three.js, and React Three Fiber 9. Use Node 22 (validated on 22.19.0), npm, and the
+committed lockfile. Keep React 19 and R3F 9 compatible. Project route params are
+asynchronous; await them in pages and metadata. See docs/DEPENDENCIES.md for the
+security upgrade and compatibility constraints.
 
 - `npm ci`: install locked dependencies.
 - `npm run dev`: development server.
-- `npm run lint`: ESLint.
+- `npm run lint`: ESLint CLI with eslint.config.mjs.
 - `npm run typecheck`: TypeScript.
 - `npm test`: focused behavior tests with Node’s test runner through tsx.
 - `npm run build`: production/static route build.
@@ -138,3 +140,21 @@ Verify keyboard access, reduced motion, unsupported WebGL, and muted audio.
 Compilation alone does not verify visuals, motion quality, or character likeness.
 Record the actual validation scope; do not claim missing asset review or exact
 cross-viewport reference parity. Keep docs aligned with architecture/workflow.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

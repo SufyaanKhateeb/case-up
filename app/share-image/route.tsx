@@ -16,7 +16,7 @@ export async function GET() {
       <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: 54, top: 228, width: 735, fontSize: 64, lineHeight: 1.04, letterSpacing: "-3px" }}><span>{portfolio.headline.firstLine}</span><span style={{ color: "#d8f083", marginTop: 10 }}>{portfolio.headline.emphasis}</span></div>
       <div style={{ display: "flex", position: "absolute", left: 54, bottom: 48, fontSize: 22, color: "#e0e6ff" }}>{new URL(portfolio.siteUrl).hostname}</div>
       {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse embeds this local PNG into the generated card. */}
-      <img src={`data:image/png;base64,${poster.toString("base64")}`} alt="" width="470" height="470" style={{ position: "absolute", right: -35, bottom: -25 }} />
+      <img src={`data:image/png;base64,${poster.toString("base64")}`} alt="" width={470} height={470} style={{ position: "absolute", right: -35, bottom: -25 }} />
     </div>,
     { width: 1200, height: 630, headers: { "Cache-Control": "public, max-age=86400" } },
   );

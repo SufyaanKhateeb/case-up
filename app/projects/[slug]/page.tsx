@@ -10,13 +10,15 @@ import { CaseComparison, CaseMotion, CaseShowcase } from "@/components/portfolio
 
 export function generateStaticParams() { return projects.map(({ slug }) => ({ slug })); }
 export const dynamicParams = false;
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const project = getProject(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const project = getProject(slug);
   if (!project) notFound();
   return { title: project.title, description: project.summary, openGraph: { title: project.title, description: project.summary, url: `/projects/${project.slug}`, images: [sharingImage] }, twitter: { card: "summary_large_image", title: project.title, description: project.summary, images: [sharingImage.url] }, robots: project.status !== "ready" ? { index: false, follow: false } : undefined };
 }
-export default function ProjectPage({ params }: { params: { slug: string } }) {
-  const project = getProject(params.slug); if (!project) notFound();
+export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const project = getProject(slug); if (!project) notFound();
   const next = getNextProject(project.slug)!;
   const direction = caseDirections[project.slug];
   const links = [...(project.repositories ?? []), ...(project.repositoryUrl ? [{ label: "Source", url: project.repositoryUrl }] : []), ...(project.url ? [{ label: "Visit site", url: project.url }] : [])];
