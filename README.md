@@ -4,8 +4,8 @@ A portfolio inspired by [sebg.ch](https://www.sebg.ch/): bold typography, colore
 project chapters, scroll-driven storytelling, a dithered 3D guide, interactive
 previews, project case studies, and a dress-up 404.
 
-Built with Next.js 14 App Router, React 18, TypeScript, Tailwind CSS, GSAP, Three.js,
-and React Three Fiber 8. Funnel Display is hosted locally with its OFL license.
+Built with Next.js 16 App Router, React 19, TypeScript 6, Tailwind CSS 4, GSAP, Three.js,
+and React Three Fiber 9. Funnel Display is hosted locally with its OFL license.
 
 ## Run locally
 
@@ -81,6 +81,12 @@ Production is hosted on Vercel at [sufyaankhateeb.site](https://sufyaankhateeb.s
   aimed speech tails, smooth scrolling, synthesized sound (muted on load), idle
   behavior, consistent work-card effects and responsive chapter spacing.
 
-This release restores the preferred backup implementation while retaining Node
-22 and the existing Next.js 14.2.35 deployment patch. Experimental color-model
+The v3.1.0 release restored the preferred backup implementation with Node
+22 and Next.js 14.2.35. Experimental color-model
 routes and assets remain available in Git history and on `codex/color-character`.
+
+## Dependency maintenance
+
+The security-upgrade branch updates the active framework/rendering stack together
+and removes unused legacy animation dependencies. See [dependency notes](docs/DEPENDENCIES.md)
+for supported versions, migration details and validation.

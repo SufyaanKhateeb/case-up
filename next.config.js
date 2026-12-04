@@ -1,2 +1,3 @@
 /** @type {import('next').NextConfig} */
-module.exports = { transpilePackages: ["three"] };
+const nextConfig = { transpilePackages: ["three"], images: { qualities: [75, 90] } };
+export default nextConfig;

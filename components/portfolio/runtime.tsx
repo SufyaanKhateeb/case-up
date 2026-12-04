@@ -48,7 +48,7 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
   const previousMode = useRef(character.mode);
   const previousCue = useRef("");
   const initialVisit = useRef<boolean | null>(null);
-  const trickTimer = useRef<ReturnType<typeof setTimeout>>();
+  const trickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     setSound(false);
@@ -266,7 +266,7 @@ export function ContactLink({ children, className }: { children: React.ReactNode
 
 export function CopyEmail({ email }: { email: string }) {
   const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   return <div className="email-row"><a className="contact-email" href={`mailto:${email}`}>{email}</a><button className="copy-email" aria-label="Copy email address" onClick={async () => {
     try { await navigator.clipboard.writeText(email); setCopied(true); clearTimeout(timer.current); timer.current = setTimeout(() => setCopied(false), 2500); } catch { setCopied(false); }

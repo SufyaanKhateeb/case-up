@@ -8,7 +8,7 @@ import { bubbleTail, tailPolygon } from "@/lib/character-interaction";
 import type { CharacterState } from "@/lib/character-state";
 
 const initialViewport = { width: 1440, height: 900, margin: 40, gap: 20 };
-export function useCharacterTour(stage: RefObject<HTMLElement>, state: CharacterState, offset: { x: number; y: number }, reduced: boolean, look: MutableRefObject<{ x: number; y: number }>) {
+export function useCharacterTour(stage: RefObject<HTMLElement | null>, state: CharacterState, offset: { x: number; y: number }, reduced: boolean, look: MutableRefObject<{ x: number; y: number }>) {
   const pathname = usePathname();
   const frame = useRef<TourFrame>(tourPlacement("hero", initialViewport));
   const current = useRef({ state, offset }); current.current = { state, offset };
