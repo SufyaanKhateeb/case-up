@@ -8,12 +8,17 @@
   Browser toolbars crop the lower surface instead of pushing the model upward
   over text. The character still sits low within that surface; the camera does
   not resize or re-scale during toolbar animation. Desktop retains `100dvh`.
+  Fit tour coordinates to a `100svh` measurement inside that surface so the face
+  remains visible when browser controls are expanded on first load. The canvas
+  and the safe layout share a top-left origin and stay stable during scrolling.
   Disable R3F's debounced scroll
   measurement (`resize={{ scroll: false, debounce: 0 }}`); actual resizes still
   update through ResizeObserver. Tour coordinates use the surface's client size,
   while pointer tracking and chapter arrows account for its viewport origin.
 - Keep mobile narration beside the character. Update each bubble tail's edge and
   position from the current head coordinates while scrolling or dragging.
+  Clamp its vertical position below the chapter progress rail, accounting for
+  its already-applied offset so corrections do not accumulate on repeated frames.
 - Keep mobile project headings opposite the character and place sound controls
   on the character's side. Reserve the opening headline/header and footer controls
   from speech overlays; the footer bubble sits beside the head.

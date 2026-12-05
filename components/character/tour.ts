@@ -24,17 +24,19 @@ export function useCharacterTour(stage: RefObject<HTMLElement | null>, state: Ch
     let heroCopy: HTMLElement | null = null;
     let footerClosing: HTMLElement | null = null;
     let speechRadius = 27;
-    let chapterBubbles: { element: HTMLElement; cornerRadius: number }[] = [];
+    let chapterBubbles: { element: HTMLElement; rail: HTMLElement | null; cornerRadius: number; offset: number }[] = [];
     function measure() {
-      const margin = element!.querySelector<HTMLElement>(".character-grid-measure")!.getBoundingClientRect().width;
-      // Coordinates belong to the stable, top-anchored large mobile surface;
-      // browser toolbars crop its bottom rather than lifting its contents.
-      viewport = { width: element!.clientWidth, height: element!.clientHeight, margin, gap: margin / 2 };
+      const grid = element!.querySelector<HTMLElement>(".character-grid-measure")!;
+      const margin = grid.getBoundingClientRect().width;
+      // Render on the stable large canvas, but fit the guide into the stable
+      // small viewport (browser controls visible). Both share a top-left origin.
+      // Toolbar collapse must neither lift the head nor hide it on first load.
+      viewport = { width: element!.clientWidth, height: Math.min(element!.clientHeight, grid.clientHeight || element!.clientHeight), margin, gap: margin / 2 };
       hero = document.querySelector<HTMLElement>('.hero[data-character="hero"]');
       heroCopy = hero?.querySelector<HTMLElement>(".hero-copy") ?? null;
       footerClosing = document.querySelector<HTMLElement>(".footer-closing");
       speechRadius = parseFloat(getComputedStyle(bubble).borderTopLeftRadius) || 0;
-      chapterBubbles = Array.from(document.querySelectorAll<HTMLElement>(".chapter-bubble"), element => ({ element, cornerRadius: parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0 }));
+      chapterBubbles = Array.from(document.querySelectorAll<HTMLElement>(".chapter-bubble"), element => ({ element, rail: element.closest(".project-chapter")?.querySelector<HTMLElement>(".walkthrough-rail") ?? null, cornerRadius: parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, offset: parseFloat(element.style.getPropertyValue("--narration-offset-y")) || 0 }));
       anchors = Array.from(document.querySelectorAll<HTMLElement>("[data-character]")).map((section) => {
         const kind = (section.dataset.tour as TourKind | undefined) ?? (section.dataset.character === "detail" ? "badge" : "error");
         const last = section.lastElementChild as HTMLElement | null;
@@ -97,8 +99,19 @@ export function useCharacterTour(stage: RefObject<HTMLElement | null>, state: Ch
       bubble.style.transform = `translate(${Math.round(bx)}px,${Math.round(bubbleY)}px)`;
       bubble.style.setProperty("--bubble-tail", tailPolygon(bubbleTail(bubble.offsetWidth, bubble.offsetHeight, { x: x - bx, y: y - bubbleY }, speechRadius)));
       const screenX = x + origin.left, screenY = y + origin.top;
-      for (const { element: narration, cornerRadius } of chapterBubbles) {
-        const rect = narration.getBoundingClientRect();
+      for (const entry of chapterBubbles) {
+        const { element: narration, rail, cornerRadius } = entry;
+        let rect = narration.getBoundingClientRect();
+        // The row never receives the bubble's offset or skew. Measuring the
+        // transformed bubble here creates a feedback loop at the stop boundary.
+        const naturalTop = narration.parentElement!.getBoundingClientRect().top;
+        const offset = compact && rail ? Math.max(0, Math.ceil(rail.getBoundingClientRect().bottom + 14) - naturalTop) : 0;
+        narration.toggleAttribute("data-clamped", offset > 0);
+        if (Math.abs(offset - entry.offset) > .1) {
+          entry.offset = offset;
+          narration.style.setProperty("--narration-offset-y", `${offset}px`);
+          rect = narration.getBoundingClientRect();
+        }
         if (rect.bottom < 0 || rect.top > origin.bottom) continue;
         const width = narration.offsetWidth, height = narration.offsetHeight;
         let target = { x: screenX - rect.left, y: screenY - rect.top };
