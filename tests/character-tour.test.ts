@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { blendTour, chapterGesture, mobileViewportOffset, sampleTour, storyOpacity, storyProgress, tourPlacement } from "../lib/character-tour";
+import { blendTour, chapterGesture, chapterNarration, chapterTimeline, mobileViewportOffset, sampleTour, storyOpacity, storyProgress, tourPlacement } from "../lib/character-tour";
 import { chapterStep } from "../lib/character-state";
 
 const viewport = { width: 1440, height: 900, margin: 40.32, gap: 20.16 };
@@ -19,6 +19,38 @@ test("toolbar collapse exposes the same amount of torso without changing charact
   }
   assert.equal(mobileViewportOffset(safe, canvas, 400), 0);
   assert.equal(mobileViewportOffset(safe, canvas, 800, 2), 0);
+});
+
+test("each rail beat selects the matching narration, including reverse scrolling", () => {
+  for (const progress of [.1, .45, .8, .45, .1]) {
+    const step = chapterStep(progress);
+    for (let index = 0; index < 3; index++) {
+      const beat = chapterNarration(progress, index);
+      assert.equal(beat.opacity > 0, index === step);
+      if (index === step) assert.ok(beat.reveal > 0);
+    }
+  }
+  assert.equal(chapterNarration(1, 2).opacity, 1);
+  assert.equal(chapterNarration(1, 2).reveal, 1);
+});
+
+test("narration finishes revealing in the first quarter and holds for reading", () => {
+  for (let index = 0; index < 3; index++) {
+    assert.equal(chapterNarration((index + .27) / 3, index).reveal, 1);
+    assert.equal(chapterNarration((index + .8) / 3, index).reveal, 1);
+    assert.equal(chapterNarration((index + .8) / 3, index).opacity, 1);
+  }
+});
+
+test("chapter progress finishes before the pinned stage releases at every layout size", () => {
+  for (const stage of [568, 684, 852, 1024]) {
+    const top = 1800, height = stage * 2.16;
+    const release = top + height - stage;
+    assert.equal(chapterTimeline(top, top, height, stage), 0);
+    assert.equal(chapterTimeline(release - stage * .1, top, height, stage), 1);
+    assert.equal(chapterTimeline(release + 100, top, height, stage), 1);
+    assert.ok(chapterTimeline(release - stage * .5, top, height, stage) < 1);
+  }
 });
 
 test("portrait tablets use the compact grid and keep the hero head inside the page", () => {

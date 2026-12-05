@@ -79,6 +79,22 @@ export function storyProgress(scroll: number, firstLineTop: number, lineHeight: 
   return clamp((scroll + viewportHeight * .5 - firstLineTop) / Math.max(1, lineHeight * 3));
 }
 
+// Finish all three beats while the stage is still pinned, then hold briefly.
+// Stage height uses the layout's stable viewport, not changing browser chrome.
+export function chapterTimeline(scroll: number, top: number, height: number, stageHeight: number) {
+  const start = top + stageHeight * .08;
+  const end = Math.max(start + 1, top + height - stageHeight * 1.12);
+  return clamp((scroll - start) / (end - start));
+}
+
+export function chapterNarration(progress: number, index: number, count = 3) {
+  const phase = clamp(progress) * count - index;
+  const active = Math.min(count - 1, Math.floor(clamp(progress) * count)) === index;
+  const opacity = active ? Math.min(clamp(phase / .12), index === count - 1 ? 1 : clamp((1 - phase) / .12)) : 0;
+  // Finish reading motion early; most of each beat holds fully readable text.
+  return { opacity, reveal: clamp((phase - .03) / .22) };
+}
+
 export function chapterGesture(chapter: string, step: number): TourGesture | null {
   if (chapter === "hero" || chapter === "contact") return "wave";
   if (chapter === "work") return "cheer";

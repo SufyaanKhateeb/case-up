@@ -8,8 +8,8 @@ import { gestureIntent } from "@/lib/character-interaction";
 import { walkthroughs, type Project } from "@/content/portfolio";
 
 export function ProjectDemo({ project, sceneId, kind }: { project: Project; sceneId: string; kind: "compare" | "scratch" | "variants" }) {
-  const { character, reducedMotion, playSound } = usePortfolio();
-  const progress = character.chapter === sceneId ? character.progress : 0;
+  const { chapterProgress, reducedMotion, playSound } = usePortfolio();
+  const progress = reducedMotion ? 1 : chapterProgress[sceneId] ?? 0;
   const step = reducedMotion ? 2 : chapterStep(progress);
   const [comparison, setComparison] = useState(50);
   const [variant, setVariant] = useState(0);
@@ -92,6 +92,6 @@ export function ProjectDemo({ project, sceneId, kind }: { project: Project; scen
       <div className="view-switcher" role="group" aria-label="Project viewport"><button aria-pressed={variant === 0} onClick={() => { setVariant(0); playSound("viewport"); }}>Desktop</button><button aria-pressed={variant === 1} onClick={() => { setVariant(1); playSound("viewport"); }}>Tablet</button><button aria-pressed={variant === 2} onClick={() => { setVariant(2); playSound("viewport"); }}>Mobile</button></div>
     </div>}
     </div>
-    <div className="walkthrough-rail" aria-label="Current project chapter">{editorial.steps.map((label,index)=><div className={index === step ? "is-current" : ""} key={label}><span className="walkthrough-rail-track"><i style={{ transform: `scaleX(${index < step ? 1 : index > step ? 0 : Math.max(.08, Math.min(1, progress * 3 - index))})` }} /></span><span>{label}</span></div>)}</div>
+    <div className="walkthrough-rail" aria-label="Current project chapter">{editorial.steps.map((label,index)=><div className={index === step ? "is-current" : ""} key={label}><span className="walkthrough-rail-track"><i style={{ transform: `scaleX(${index < step ? 1 : index > step ? 0 : Math.max(0, Math.min(1, progress * 3 - index))})` }} /></span><span>{label}</span></div>)}</div>
   </div>;
 }

@@ -23,6 +23,10 @@
   Pin narration with fixed positioning below the measured chapter progress rail.
   Measure the stop from the sticky layout, not the skewed bubble. Mobile skew
   settles without elastic recoil; reduced motion keeps narration in document flow.
+- Narration, demo states, gestures and progress rails share `chapterTimeline`.
+  All beats complete before the sticky stage releases; completed rails retain
+  their filled state after leaving a chapter. Text reveals in the first quarter
+  of its beat, leaving the remaining time for reading before the next sentence.
 - Keep mobile project headings opposite the character and place sound controls
   on the character's side. Reserve the opening headline/header and footer controls
   from speech overlays; the footer bubble sits beside the head.
