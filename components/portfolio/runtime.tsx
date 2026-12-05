@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { characterReducer, chapterStep, initialCharacter, readPreference, tricks, type CharacterAction, type CharacterState, type Trick } from "@/lib/character-state";
-import { storyProgress, storyOpacity } from "@/lib/character-tour";
+import { chapterNarration, chapterTimeline } from "@/lib/character-tour";
 import { createPortfolioAudio, trickSound, type AudioStatus, type SoundEffect } from "@/lib/portfolio-audio";
 import { createWordCue } from "@/lib/portfolio-presence";
 import { createPortfolioScore } from "@/lib/portfolio-score";
@@ -15,6 +15,7 @@ import { CharacterShell } from "@/components/character/shell";
 
 type Runtime = {
   character: CharacterState;
+  chapterProgress: Record<string, number>;
   dispatch: React.Dispatch<CharacterAction>;
   reducedMotion: boolean;
   returning: boolean;
@@ -36,6 +37,7 @@ export function usePortfolio() {
 export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [character, dispatch] = useReducer(characterReducer, initialCharacter);
+  const [chapterProgress, setChapterProgress] = useState<Record<string, number>>({});
   const [reducedMotion, setReducedMotion] = useState(false);
   const [returning, setReturning] = useState(false);
   const [sound, setSound] = useState(true);
@@ -144,11 +146,27 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
       const sections = gsap.utils.toArray<HTMLElement>("[data-character]");
       sections.forEach((section) => {
         const chapter = section.dataset.character!;
+        const stage = section.querySelector<HTMLElement>(".chapter-sticky");
+        const narration = Array.from(section.querySelectorAll<HTMLElement>(".chapter-line")).map(line => {
+          const words = Array.from(line.querySelectorAll<HTMLElement>(".story-word"));
+          return { opacity: gsap.quickSetter(line.querySelector(".chapter-bubble"), "opacity"), words, cue: createWordCue(words.length, () => playSound("blip")) };
+        });
         const update = (self: ScrollTrigger) => {
+          const top = section.getBoundingClientRect().top + window.scrollY;
+          const progress = stage ? chapterTimeline(window.scrollY, top, section.offsetHeight, stage.offsetHeight) : self.progress;
+          const rounded = Math.round(progress * 1000) / 1000;
+          if (stage) {
+            setChapterProgress(previous => previous[chapter] === rounded ? previous : { ...previous, [chapter]: rounded });
+            const exit = Math.max(0, Math.min(1, (top + section.offsetHeight - stage.offsetHeight - window.scrollY) / Math.max(1, stage.offsetHeight * .08)));
+            narration.forEach((line, index) => {
+              const beat = chapterNarration(rounded, index, narration.length);
+              line.opacity(reducedMotion ? 1 : beat.opacity * exit);
+              line.words.forEach((word, i) => { word.style.opacity = String(reducedMotion ? 1 : .12 + .88 * Math.max(0, Math.min(1, beat.reveal * line.words.length - i))); });
+              if (!reducedMotion) line.cue(beat.reveal);
+            });
+          }
           if (self.isActive) {
-            const line = section.querySelector<HTMLElement>("[data-story-step]");
-            const progress = line ? storyProgress(window.scrollY, line.getBoundingClientRect().top + window.scrollY, line.offsetHeight, innerHeight) : self.progress;
-            dispatch({ type: "chapter", chapter, progress: Math.round(progress * 1000) / 1000 });
+            dispatch({ type: "chapter", chapter, progress: rounded });
           }
         };
         ScrollTrigger.create({
@@ -157,19 +175,6 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
         });
       });
       const landscape = () => window.matchMedia("(min-width: 768px) and (orientation: landscape)").matches;
-      gsap.utils.toArray<HTMLElement>(".chapter-line").forEach((line) => {
-        const bubble = line.querySelector(".chapter-bubble");
-        if (!reducedMotion) {
-          const words = line.querySelectorAll(".story-word");
-          const cue = createWordCue(words.length, () => playSound("blip"));
-          gsap.set(words, { opacity: .12 });
-          gsap.to(words, { opacity: 1, stagger: 1, duration: 1, ease: "none", onUpdate: function () { cue(this.progress()); }, scrollTrigger: { trigger: line, start: () => landscape() ? "top 50%" : "top 92%", end: () => landscape() ? "top 24%" : "top 76%", scrub: true, invalidateOnRefresh: true } });
-        }
-        const opacity = gsap.quickSetter(bubble, "opacity");
-        const update = () => opacity(reducedMotion ? 1 : storyOpacity(line.getBoundingClientRect().top / innerHeight, landscape()));
-        ScrollTrigger.create({ trigger: line, start: "top bottom", end: "bottom top", onUpdate: update, onRefresh: update, onToggle: update });
-        update();
-      });
       if (!reducedMotion) {
         const chapters = gsap.utils.toArray<HTMLElement>(".project-chapter");
         chapters.forEach(chapter => {
@@ -215,8 +220,8 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
     });
     const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-character]"));
     const initial = sections.slice().reverse().find((section) => section.getBoundingClientRect().top <= innerHeight * .5) ?? sections[0];
-    const initialLine = initial?.querySelector<HTMLElement>("[data-story-step]");
-    const initialProgress = initialLine ? storyProgress(window.scrollY, initialLine.getBoundingClientRect().top + window.scrollY, initialLine.offsetHeight, innerHeight) : 0;
+    const initialStage = initial?.querySelector<HTMLElement>(".chapter-sticky");
+    const initialProgress = initial && initialStage ? chapterTimeline(window.scrollY, initial.getBoundingClientRect().top + window.scrollY, initial.offsetHeight, initialStage.offsetHeight) : 0;
     dispatch({ type: "chapter", chapter: initial?.dataset.character ?? "hidden", progress: initialProgress });
     let alive = true;
     const initialHash = window.location.hash;
@@ -241,7 +246,7 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
     if (menuOpen) dialog.current?.showModal(); else dialog.current?.close();
   }, [menuOpen]);
 
-  const value = useMemo(() => ({ character, dispatch, reducedMotion, returning, sleeping, scrollTo, accessories, equip, perform, openTricks: () => { setMenuOpen(true); playSound("bell"); }, playSound }), [character, reducedMotion, returning, sleeping, scrollTo, accessories, equip, perform, playSound]);
+  const value = useMemo(() => ({ character, chapterProgress, dispatch, reducedMotion, returning, sleeping, scrollTo, accessories, equip, perform, openTricks: () => { setMenuOpen(true); playSound("bell"); }, playSound }), [character, chapterProgress, reducedMotion, returning, sleeping, scrollTo, accessories, equip, perform, playSound]);
 
   return <RuntimeContext.Provider value={value}>
     {children}

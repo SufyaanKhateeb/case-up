@@ -111,8 +111,7 @@ export function useCharacterTour(stage: RefObject<HTMLElement | null>, state: Ch
         const { element: narration, stop, cornerRadius } = entry;
         // Pin directly to a measured layout stop, independently of document
         // movement and the inner skew. No per-frame offset correction is needed.
-        const naturalTop = narration.parentElement!.getBoundingClientRect().top;
-        narration.toggleAttribute("data-clamped", compact && !reduced && stop !== null && naturalTop <= stop);
+        narration.toggleAttribute("data-clamped", compact && !reduced && stop !== null);
         const rect = narration.getBoundingClientRect();
         if (rect.bottom < 0 || rect.top > origin.bottom) continue;
         const width = narration.offsetWidth, height = narration.offsetHeight;
