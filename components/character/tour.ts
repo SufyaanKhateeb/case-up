@@ -3,7 +3,7 @@
 import { useEffect, useRef, type MutableRefObject, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
-import { sampleTour, tourPlacement, type TourAnchor, type TourFrame, type TourKind, type TourViewport } from "@/lib/character-tour";
+import { mobileViewportOffset, sampleTour, tourPlacement, type TourAnchor, type TourFrame, type TourKind, type TourViewport } from "@/lib/character-tour";
 import { bubbleTail, tailPolygon } from "@/lib/character-interaction";
 import type { CharacterState } from "@/lib/character-state";
 
@@ -24,7 +24,7 @@ export function useCharacterTour(stage: RefObject<HTMLElement | null>, state: Ch
     let heroCopy: HTMLElement | null = null;
     let footerClosing: HTMLElement | null = null;
     let speechRadius = 27;
-    let chapterBubbles: { element: HTMLElement; rail: HTMLElement | null; cornerRadius: number; offset: number }[] = [];
+    let chapterBubbles: { element: HTMLElement; stop: number | null; cornerRadius: number }[] = [];
     function measure() {
       const grid = element!.querySelector<HTMLElement>(".character-grid-measure")!;
       const margin = grid.getBoundingClientRect().width;
@@ -36,7 +36,14 @@ export function useCharacterTour(stage: RefObject<HTMLElement | null>, state: Ch
       heroCopy = hero?.querySelector<HTMLElement>(".hero-copy") ?? null;
       footerClosing = document.querySelector<HTMLElement>(".footer-closing");
       speechRadius = parseFloat(getComputedStyle(bubble).borderTopLeftRadius) || 0;
-      chapterBubbles = Array.from(document.querySelectorAll<HTMLElement>(".chapter-bubble"), element => ({ element, rail: element.closest(".project-chapter")?.querySelector<HTMLElement>(".walkthrough-rail") ?? null, cornerRadius: parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, offset: parseFloat(element.style.getPropertyValue("--narration-offset-y")) || 0 }));
+      chapterBubbles = Array.from(document.querySelectorAll<HTMLElement>(".chapter-bubble"), element => {
+        const chapter = element.closest(".project-chapter");
+        const rail = chapter?.querySelector<HTMLElement>(".walkthrough-rail");
+        const sticky = chapter?.querySelector<HTMLElement>(".chapter-sticky");
+        const stop = rail && sticky ? Math.ceil(rail.getBoundingClientRect().bottom - sticky.getBoundingClientRect().top + 14) : null;
+        if (stop !== null) element.style.setProperty("--narration-stop-y", `${stop}px`);
+        return { element, stop, cornerRadius: parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0 };
+      });
       anchors = Array.from(document.querySelectorAll<HTMLElement>("[data-character]")).map((section) => {
         const kind = (section.dataset.tour as TourKind | undefined) ?? (section.dataset.character === "detail" ? "badge" : "error");
         const last = section.lastElementChild as HTMLElement | null;
@@ -64,6 +71,7 @@ export function useCharacterTour(stage: RefObject<HTMLElement | null>, state: Ch
       // The footer can be taller than a phone viewport. Follow its last controls
       // until they scroll above the reserved character area, then anchor below.
       if (footerBubble && footerClosing) base.y = Math.max(base.y, footerClosing.getBoundingClientRect().bottom - origin.top + base.radius * 1.3 + 16);
+      if (compact) base.y += mobileViewportOffset(viewport.height, element.clientHeight, window.visualViewport?.height ?? window.innerHeight, window.visualViewport?.scale ?? 1);
       frame.current = { ...base, x: base.x + drag.x, y: base.y + drag.y };
       const { x, y, radius, clip, badge } = frame.current;
       element.style.setProperty("--head-x", `${x}px`); element.style.setProperty("--head-y", `${y}px`); element.style.setProperty("--head-radius", `${radius}px`);
@@ -100,18 +108,12 @@ export function useCharacterTour(stage: RefObject<HTMLElement | null>, state: Ch
       bubble.style.setProperty("--bubble-tail", tailPolygon(bubbleTail(bubble.offsetWidth, bubble.offsetHeight, { x: x - bx, y: y - bubbleY }, speechRadius)));
       const screenX = x + origin.left, screenY = y + origin.top;
       for (const entry of chapterBubbles) {
-        const { element: narration, rail, cornerRadius } = entry;
-        let rect = narration.getBoundingClientRect();
-        // The row never receives the bubble's offset or skew. Measuring the
-        // transformed bubble here creates a feedback loop at the stop boundary.
+        const { element: narration, stop, cornerRadius } = entry;
+        // Pin directly to a measured layout stop, independently of document
+        // movement and the inner skew. No per-frame offset correction is needed.
         const naturalTop = narration.parentElement!.getBoundingClientRect().top;
-        const offset = compact && rail ? Math.max(0, Math.ceil(rail.getBoundingClientRect().bottom + 14) - naturalTop) : 0;
-        narration.toggleAttribute("data-clamped", offset > 0);
-        if (Math.abs(offset - entry.offset) > .1) {
-          entry.offset = offset;
-          narration.style.setProperty("--narration-offset-y", `${offset}px`);
-          rect = narration.getBoundingClientRect();
-        }
+        narration.toggleAttribute("data-clamped", compact && !reduced && stop !== null && naturalTop <= stop);
+        const rect = narration.getBoundingClientRect();
         if (rect.bottom < 0 || rect.top > origin.bottom) continue;
         const width = narration.offsetWidth, height = narration.offsetHeight;
         let target = { x: screenX - rect.left, y: screenY - rect.top };

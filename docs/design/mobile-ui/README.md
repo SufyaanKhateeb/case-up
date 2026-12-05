@@ -11,14 +11,18 @@
   Fit tour coordinates to a `100svh` measurement inside that surface so the face
   remains visible when browser controls are expanded on first load. The canvas
   and the safe layout share a top-left origin and stay stable during scrolling.
+  Translate the guide down by the extra `visualViewport.height` exposed when
+  toolbars retract. Keep its scale unchanged so extra viewport space does not
+  reveal an excessively long torso; ignore keyboard shrinkage and pinch zoom.
   Disable R3F's debounced scroll
   measurement (`resize={{ scroll: false, debounce: 0 }}`); actual resizes still
   update through ResizeObserver. Tour coordinates use the surface's client size,
   while pointer tracking and chapter arrows account for its viewport origin.
 - Keep mobile narration beside the character. Update each bubble tail's edge and
   position from the current head coordinates while scrolling or dragging.
-  Clamp its vertical position below the chapter progress rail, accounting for
-  its already-applied offset so corrections do not accumulate on repeated frames.
+  Pin narration with fixed positioning below the measured chapter progress rail.
+  Measure the stop from the sticky layout, not the skewed bubble. Mobile skew
+  settles without elastic recoil; reduced motion keeps narration in document flow.
 - Keep mobile project headings opposite the character and place sound controls
   on the character's side. Reserve the opening headline/header and footer controls
   from speech overlays; the footer bubble sits beside the head.

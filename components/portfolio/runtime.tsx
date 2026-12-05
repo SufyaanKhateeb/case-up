@@ -187,10 +187,11 @@ export function PortfolioRuntime({ children }: { children: React.ReactNode }) {
           ScrollTrigger.create({
             trigger: chapters[0], endTrigger: chapters[chapters.length - 1], start: "top bottom", end: "bottom top",
             onUpdate: self => {
-              const skew = gsap.utils.clamp(-7, 7, self.getVelocity() / -350);
+              const compact = !landscape();
+              const skew = gsap.utils.clamp(compact ? -3 : -7, compact ? 3 : 7, self.getVelocity() / -350);
               if (Math.abs(skew) <= Math.abs(motion.skew)) return;
               motion.skew = skew;
-              settle = gsap.to(motion, { skew: 0, duration: 1, ease: "elastic.out(1, 0.35)", overwrite: true, onUpdate: () => setSkew(motion.skew) });
+              settle = gsap.to(motion, { skew: 0, duration: compact ? .45 : 1, ease: compact ? "power2.out" : "elastic.out(1, 0.35)", overwrite: true, onUpdate: () => setSkew(motion.skew) });
             },
           });
           stopBubbleSkew = () => { settle?.kill(); setSkew(0); };
