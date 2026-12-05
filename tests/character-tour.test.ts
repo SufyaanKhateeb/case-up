@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { blendTour, chapterGesture, sampleTour, storyOpacity, storyProgress, tourPlacement } from "../lib/character-tour";
+import { blendTour, chapterGesture, mobileViewportOffset, sampleTour, storyOpacity, storyProgress, tourPlacement } from "../lib/character-tour";
 import { chapterStep } from "../lib/character-state";
 
 const viewport = { width: 1440, height: 900, margin: 40.32, gap: 20.16 };
@@ -9,6 +9,17 @@ const left = tourPlacement("left", viewport);
 const right = tourPlacement("right", viewport);
 const badge = tourPlacement("badge", viewport);
 const near = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < .01, `${actual} ≠ ${expected}`);
+
+test("toolbar collapse exposes the same amount of torso without changing character scale", () => {
+  const safe = 684, canvas = 800;
+  const frame = tourPlacement("left", { width:402, height:safe, margin:18, gap:9 });
+  for (const visible of [684, 720, 760, 800, 740, 684]) {
+    const y = frame.y + mobileViewportOffset(safe, canvas, visible);
+    near(visible - y, safe - frame.y);
+  }
+  assert.equal(mobileViewportOffset(safe, canvas, 400), 0);
+  assert.equal(mobileViewportOffset(safe, canvas, 800, 2), 0);
+});
 
 test("portrait tablets use the compact grid and keep the hero head inside the page", () => {
   const portrait = { width: 768, height: 1024, margin: 20, gap: 10 };

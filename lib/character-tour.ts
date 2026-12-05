@@ -8,6 +8,12 @@ export type TourGesture = "wave" | "point" | "think" | "watch" | "thumbs" | "che
 const clamp = (value: number, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
+// Move the existing crop down as browser chrome retracts; never stretch the rig
+// or resize its canvas. Keyboard and pinch zoom must not pull it over content.
+export function mobileViewportOffset(safeHeight: number, canvasHeight: number, visibleHeight: number, scale = 1) {
+  return scale === 1 ? clamp(visibleHeight - safeHeight, 0, Math.max(0, canvasHeight - safeHeight)) : 0;
+}
+
 export function tourPlacement(kind: TourKind, viewport: TourViewport, textBottom?: number): TourFrame {
   const { width: w, height: h, margin: m, gap } = viewport;
   const compact = w < 768 || h >= w;

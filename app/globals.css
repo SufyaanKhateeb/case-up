@@ -366,7 +366,7 @@ em { font-style: normal; font-weight: 350; }
 .project-chapter { height: auto; min-height: 0; }
 .chapter-lines { position: relative; z-index: 10; margin-top: -100svh; padding: 100svh var(--gutter) 8svh; pointer-events: none; }
 .chapter-line { min-height: 36svh; }
-.chapter-bubble { position: relative; top:var(--narration-offset-y,0px); background: var(--paper); color: var(--black); padding: 24px 28px; border-radius: 26px; font-size: clamp(20px,1.8vw,28px); font-weight: 550; line-height: 1.15; letter-spacing: -.025em; box-shadow: 6px 6px #111; }
+.chapter-bubble { position: relative; background: var(--paper); color: var(--black); padding: 24px 28px; border-radius: 26px; font-size: clamp(20px,1.8vw,28px); font-weight: 550; line-height: 1.15; letter-spacing: -.025em; box-shadow: 6px 6px #111; }
 @media (min-width: 768px) and (orientation: landscape) {
   :root { --gutter: 2.8vw; --tour-gap: 1.4vw; --columns: 12; --tour-cell: calc((100vw - 2 * var(--gutter) + var(--tour-gap)) / 12); }
   .hero { height: 100svh; min-height: 0; }
@@ -1154,7 +1154,10 @@ em { font-style: normal; font-weight: 350; }
 @media(max-width:767px), (orientation:portrait) {
  .character-stage { overflow:clip; }
  .chapter-bubble { width:calc(100% - clamp(112px,35vw,210px)); margin-left:auto; margin-right:0; padding:14px 16px; font-size:clamp(15px,2.5vw,19px); line-height:1.25; }
- .chapter-bubble[data-clamped] { transform:none !important; }
+ /* Skew around the edge nearest the guide without changing the row-based stop. */
+ .chapter-bubble { transform-origin:0 0; }
+ .chapter-bubble[data-clamped] { position:fixed; top:var(--narration-stop-y); left:var(--gutter); right:var(--gutter); width:calc(100% - 2 * var(--gutter) - clamp(112px,35vw,210px)); }
+ [data-side="right"] .chapter-bubble { transform-origin:100% 0; }
  [data-side="right"] .chapter-bubble { margin-left:0; margin-right:auto; }
  .walkthrough-chapter .chapter-sticky { gap:12px; padding-top:16px; }
  .walkthrough-chapter .chapter-header { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px 12px; padding-top:12px; }
